@@ -1,6 +1,6 @@
 ﻿# Calculator (secretly a chat app)
 
-Opens as a normal working calculator. Type **14789325+33** and press **=** to unlock a
+Opens as a normal working calculator. Type the secret equation and press **=** to unlock a
 Discord-style group chat.
 
 **Features:** accounts (username + password), profile pictures, display names and name colors,
