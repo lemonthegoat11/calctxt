@@ -227,6 +227,45 @@
   .ucard-box div:last-child { margin-bottom: 0; }
   .ucard-bio { white-space: pre-wrap; word-wrap: break-word; }
   .ucard-bio.empty { color: var(--text-dim); font-style: italic; }
+  .ucard-actions { display: flex; gap: 8px; margin: -4px 0 12px; }
+  .ucard-actions .mini { padding: 8px 12px; font-size: 13px; }
+  /* calls */
+  .ring-card { max-width: 340px; text-align: center; }
+  .ring-avatar { display: flex; justify-content: center; margin-bottom: 12px; }
+  .ring-avatar .avatar { animation: ringPulse 1.4s ease-out infinite; }
+  @keyframes ringPulse { 0% { box-shadow: 0 0 0 0 rgba(35,165,90,.7); } 100% { box-shadow: 0 0 0 22px rgba(35,165,90,0); } }
+  .ring-btns { display: flex; justify-content: center; gap: 48px; padding: 8px 16px 24px; }
+  .ring-btn { width: 60px; height: 60px; border-radius: 50%; color: #fff; display: flex; align-items: center; justify-content: center; }
+  .ring-btn.accept { background: var(--green); }
+  .ring-btn.decline { background: var(--red); }
+  .ring-btn:hover { filter: brightness(1.15); }
+  .call-overlay { position: fixed; inset: 0; z-index: 45; background: #000; display: flex; flex-direction: column; }
+  .call-stage { flex: 1; position: relative; min-height: 0; display: flex; align-items: center; justify-content: center; background: #111214; }
+  #remoteVideo { width: 100%; height: 100%; object-fit: contain; background: #000; }
+  #remoteVideo.off { display: none; }
+  .call-peer { display: flex; flex-direction: column; align-items: center; gap: 10px; color: var(--text-dim); }
+  .call-peer b { color: var(--text-bright); font-size: 22px; }
+  .call-peer.speaking .avatar { box-shadow: 0 0 0 4px var(--green); }
+  #localVideo { position: absolute; right: 16px; bottom: 16px; width: min(240px, 32vw); aspect-ratio: 4 / 3; object-fit: cover; border-radius: 10px; background: #000; transform: scaleX(-1); box-shadow: 0 4px 16px rgba(0,0,0,.5); }
+  #localVideo.off { display: none; }
+  .call-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 16px calc(12px + env(safe-area-inset-bottom)); background: var(--bg-0); }
+  .call-info { min-width: 0; display: flex; flex-direction: column; }
+  .call-info b { color: var(--text-bright); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .call-info span { color: var(--green); font-size: 13px; }
+  .call-btns { display: flex; gap: 10px; flex-shrink: 0; }
+  .cbtn { width: 48px; height: 48px; border-radius: 50%; background: var(--bg-3); color: var(--text-bright); display: flex; align-items: center; justify-content: center; }
+  .cbtn:hover { filter: brightness(1.2); }
+  .cbtn .off { display: none; }
+  .cbtn.toggled { background: #fff; color: #000; }
+  .cbtn.toggled .on { display: none; }
+  .cbtn.toggled .off { display: inline; }
+  .cbtn.end { background: var(--red); color: #fff; }
+  .call-overlay.mini { inset: auto 12px auto auto; top: 12px; width: min(380px, calc(100vw - 24px)); border-radius: 12px; overflow: hidden; box-shadow: 0 8px 24px rgba(0,0,0,.6); }
+  .call-overlay.mini .call-stage { position: absolute; width: 1px; height: 1px; overflow: hidden; opacity: 0; pointer-events: none; }
+  .call-overlay.mini .call-bar { padding: 10px 12px; }
+  .call-overlay.mini .cbtn { width: 40px; height: 40px; }
+  .call-overlay.mini #callMin .on { display: none; }
+  .call-overlay.mini #callMin .off { display: inline; }
   .msg .avatar, .msg-user { cursor: pointer; }
   .msg-user:hover { text-decoration: underline; }
   .ban-opt { cursor: pointer; margin-bottom: 8px; border: 2px solid transparent; }
@@ -631,6 +670,55 @@
   </div>
 </div>
 
+<!-- incoming call -->
+<div class="modal-wrap hidden" id="incomingModal">
+  <div class="modal ring-card">
+    <div class="modal-inner">
+      <div class="ring-avatar"><div class="avatar xl" id="ringAvatar"></div></div>
+      <h2 id="ringName">Someone</h2>
+      <p id="ringType">Incoming voice call…</p>
+    </div>
+    <div class="ring-btns">
+      <button type="button" class="ring-btn decline" id="ringDecline" title="Decline">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="currentColor"><path d="M12 9c-1.6 0-3.1.3-4.6.8v3.1c0 .4-.2.7-.6.9-1 .5-1.9 1.1-2.7 1.8-.2.2-.4.3-.7.3s-.5-.1-.7-.3L.3 13.2a1 1 0 0 1 0-1.4C3.4 8.9 7.5 7 12 7s8.6 1.9 11.7 4.8a1 1 0 0 1 0 1.4l-2.4 2.4c-.2.2-.4.3-.7.3s-.5-.1-.7-.3c-.8-.7-1.7-1.3-2.7-1.8-.4-.2-.6-.5-.6-.9V9.8C15.1 9.3 13.6 9 12 9z"/></svg>
+      </button>
+      <button type="button" class="ring-btn accept" id="ringAccept" title="Accept">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="currentColor"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1A17 17 0 0 1 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1z"/></svg>
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- active call -->
+<div class="call-overlay hidden" id="callOverlay">
+  <div class="call-stage" id="callStage">
+    <video id="remoteVideo" autoplay playsinline></video>
+    <div class="call-peer" id="callPeer">
+      <div class="avatar xl" id="callPeerAvatar"></div>
+      <b id="callPeerName"></b>
+      <span id="callStatus">Calling…</span>
+    </div>
+    <video id="localVideo" autoplay playsinline muted></video>
+  </div>
+  <div class="call-bar">
+    <div class="call-info"><b id="callBarName"></b><span id="callBarStatus"></span></div>
+    <div class="call-btns">
+      <button type="button" class="cbtn" id="callMute" title="Mute microphone">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path class="on" d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.9V21h2v-3.1a7 7 0 0 0 6-6.9z"/><path class="off" d="M19 11h-2c0 .7-.2 1.4-.5 2l1.5 1.5c.6-1 1-2.2 1-3.5zm-4 .2V5a3 3 0 0 0-5.9-.8zM4.3 3 3 4.3l6 6V11a3 3 0 0 0 4.4 2.7l1.6 1.6A5 5 0 0 1 7 11H5a7 7 0 0 0 6 6.9V21h2v-3.1c1-.1 1.9-.5 2.7-1l4 4 1.3-1.3z"/></svg>
+      </button>
+      <button type="button" class="cbtn" id="callCam" title="Turn camera off">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path class="on" d="M17 10.5V7a1 1 0 0 0-1-1H4a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-3.5l4 4v-11z"/><path class="off" d="M21 6.5l-4 4V7a1 1 0 0 0-1-1H9.8L21 17.2zM3.3 2 2 3.3 4.7 6H4a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h12c.2 0 .4-.1.5-.2l3.2 3.2 1.3-1.3z"/></svg>
+      </button>
+      <button type="button" class="cbtn" id="callMin" title="Minimize">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path class="on" d="M19 13H5v-2h14z"/><path class="off" d="M4 4h16v16H4zm2 2v12h12V6z"/></svg>
+      </button>
+      <button type="button" class="cbtn end" id="callEnd" title="Hang up">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M12 9c-1.6 0-3.1.3-4.6.8v3.1c0 .4-.2.7-.6.9-1 .5-1.9 1.1-2.7 1.8-.2.2-.4.3-.7.3s-.5-.1-.7-.3L.3 13.2a1 1 0 0 1 0-1.4C3.4 8.9 7.5 7 12 7s8.6 1.9 11.7 4.8a1 1 0 0 1 0 1.4l-2.4 2.4c-.2.2-.4.3-.7.3s-.5-.1-.7-.3c-.8-.7-1.7-1.3-2.7-1.8-.4-.2-.6-.5-.6-.9V9.8C15.1 9.3 13.6 9 12 9z"/></svg>
+      </button>
+    </div>
+  </div>
+</div>
+
 <!-- someone's profile card -->
 <div class="modal-wrap hidden" id="cardModal">
   <div class="modal ucard">
@@ -639,6 +727,10 @@
     <div class="ucard-body">
       <div class="ucard-name"><b id="cardName"></b><span id="cardBadges"></span></div>
       <div class="ucard-user" id="cardUser"></div>
+      <div class="ucard-actions" id="cardActions">
+        <button type="button" class="mini green" id="cardCall">📞 Voice call</button>
+        <button type="button" class="mini" id="cardVideo">🎥 Video call</button>
+      </div>
       <div class="ucard-box">
         <h4>About me</h4>
         <div class="ucard-bio" id="cardBio"></div>
@@ -977,6 +1069,7 @@
 
   function lock() {
     unlocked = false;
+    stopAllCalls();
     session.del('calc.open');
     plainUrl();
     hideGate();
@@ -1059,6 +1152,7 @@
   });
 
   function signedOut() {
+    stopAllCalls();
     token = null; me = null; store.del('calc.t');
     session.del('calc.open');
     stopPolling();
@@ -1242,7 +1336,9 @@
     renderRail(); renderServerHead();
     switchChannel(channel, true);
     stopPolling();
-    pollTimer = setInterval(() => { if (!document.hidden) poll(); }, 2000);
+    // Every 2s while the tab is visible; every 6s in a background tab (so calls can still ring).
+    let tick = 0;
+    pollTimer = setInterval(() => { tick++; if (!document.hidden || tick % 3 === 0) poll(); }, 2000);
     checkPendingInvite();
   }
   function stopPolling() { clearInterval(pollTimer); pollTimer = null; }
@@ -1261,6 +1357,8 @@
       if (!unlocked || forServer !== server) return;
       if (data.servers) { railAt = Date.now(); setServers(data.servers); }
       if (data.pendingApps !== undefined) setAppCount(data.pendingApps);
+      if (data.users) for (const [n, p] of Object.entries(data.users)) users[n] ||= p;
+      syncIncoming(data.incomingCall);
       if (data.server && JSON.stringify(data.server) !== JSON.stringify(serverMeta)) {
         serverMeta = data.server;
         const i = servers.findIndex((s) => s.id === serverMeta.id);
@@ -1601,6 +1699,7 @@
       ? new Date(p.created).toLocaleDateString([], { year: 'numeric', month: 'long', day: 'numeric' })
       : p.bio === undefined ? '…' : 'Unknown';
     const self = me && p.username === me.username;
+    $('cardActions').classList.toggle('hidden', !!self || !!p.banned);
     $('cardEdit').classList.toggle('hidden', !self);
     $('cardAdmin').classList.toggle('hidden', self || !isStaff(me));
   }
@@ -2147,6 +2246,272 @@
       dropServer(s.id);
     } catch (err) { if (err.message !== 'Logged out') $('srvErr').textContent = err.message; }
   };
+
+  /* ---------- calls (1-on-1 voice/video over WebRTC) ---------- */
+  let call = null;          // the call you're in (or placing)
+  let callPollTimer = null;
+  let callClock = null;
+  let ringShownFor = null;  // incoming call id we've already shown (so Esc/Decline doesn't re-pop it)
+  let sigChain = Promise.resolve();
+
+  // (Calls are silent: no ringtone, ringback or end-of-call sounds.)
+
+  const profileOf = (u) => users[u] || { username: u, displayName: u };
+  const fmtDur = (ms) => { const s = Math.floor(ms / 1000); return `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`; };
+
+  async function getMedia(video) {
+    if (!navigator.mediaDevices?.getUserMedia) throw new Error('Calls need the https:// version of the site and a browser that supports them.');
+    const audio = { echoCancellation: true, noiseSuppression: true, autoGainControl: true };
+    try {
+      return await navigator.mediaDevices.getUserMedia({ audio, video: video ? { width: { ideal: 1280 }, height: { ideal: 720 }, facingMode: 'user' } : false });
+    } catch (e) {
+      if (e.name === 'NotAllowedError') throw new Error(`Your browser blocked the ${video ? 'camera/microphone' : 'microphone'}. Allow it (icon in the address bar) and try again.`);
+      if (video) { try { return await navigator.mediaDevices.getUserMedia({ audio }); } catch {} } // no camera: join with audio only
+      throw new Error("Couldn't find a microphone to use.");
+    }
+  }
+
+  function sendSignal(data) {
+    const id = call?.id;
+    if (!id) return;
+    sigChain = sigChain.then(() => api('/api/call', { method: 'POST', body: { action: 'signal', id, data } })).catch(() => {});
+  }
+
+  function makePeer(ice) {
+    const pc = new RTCPeerConnection({ iceServers: ice });
+    call.local.getTracks().forEach((t) => pc.addTrack(t, call.local));
+    pc.onicecandidate = (e) => { if (e.candidate) sendSignal({ type: 'ice', candidate: e.candidate.toJSON() }); };
+    pc.ontrack = (e) => {
+      const v = $('remoteVideo');
+      if (v.srcObject !== e.streams[0]) v.srcObject = e.streams[0];
+      v.play().catch(() => {});
+      e.track.onunmute = renderCall; e.track.onmute = renderCall;
+      renderCall();
+    };
+    pc.onconnectionstatechange = () => {
+      if (!call || call.pc !== pc) return;
+      if (pc.connectionState === 'connected' && !call.connectedAt) call.connectedAt = Date.now();
+      if (pc.connectionState === 'failed') endCallLocal("Couldn't connect the call. Your network may need a TURN server (see README).", true);
+      renderCall();
+    };
+    return pc;
+  }
+
+  async function flushIce() {
+    const list = call.pendingIce.splice(0);
+    for (const c of list) await call.pc.addIceCandidate(c).catch(() => {});
+  }
+  async function handleSignals(list) {
+    for (const s of list) {
+      if (!call) return;
+      const pc = call.pc;
+      try {
+        if (s.type === 'offer') {
+          await pc.setRemoteDescription({ type: 'offer', sdp: s.sdp });
+          const answer = await pc.createAnswer();
+          await pc.setLocalDescription(answer);
+          sendSignal({ type: 'answer', sdp: answer.sdp });
+          await flushIce();
+        } else if (s.type === 'answer') {
+          if (pc.signalingState === 'have-local-offer') await pc.setRemoteDescription({ type: 'answer', sdp: s.sdp });
+          await flushIce();
+        } else if (s.type === 'ice') {
+          if (pc.remoteDescription) await pc.addIceCandidate(s.candidate).catch(() => {});
+          else call.pendingIce.push(s.candidate);
+        } else if (s.type === 'cam') {
+          call.peerCamOff = !!s.off; renderCall();
+        }
+      } catch (e) { console.warn('call signal', e); }
+    }
+  }
+
+  function startCallLoop() {
+    clearInterval(callPollTimer);
+    callPollTimer = setInterval(callTick, 1000);
+    clearInterval(callClock);
+    callClock = setInterval(renderCall, 1000);
+  }
+  let callTicking = false;
+  async function callTick() {
+    if (!call || callTicking) return;
+    callTicking = true;
+    const id = call.id;
+    try {
+      const data = await api('/api/call?id=' + id);
+      if (!call || call.id !== id) return;
+      if (data.call.state === 'active' && call.state === 'ringing') { call.state = 'active'; }
+      await handleSignals(data.signals || []);
+      if (data.call.state === 'ended') {
+        const r = data.call.reason;
+        const who = profileOf(call.peer).displayName;
+        const msg = r === 'declined' ? `${who} declined the call.`
+          : r === 'no-answer' ? `${who} didn't answer.`
+          : r === 'cancelled' ? 'Call cancelled.'
+          : r === 'lost' ? 'Call ended: connection lost.'
+          : 'Call ended.';
+        endCallLocal(msg, false);
+      }
+    } catch (err) {
+      if (err.data?.error === 'Call not found') endCallLocal('Call ended.', false);
+    } finally { callTicking = false; }
+  }
+
+  async function startCall(username, video) {
+    if (call) { showBanner("You're already in a call.", 3000); return; }
+    if (!username || username === me?.username) return;
+    closeCard();
+    let local;
+    try { local = await getMedia(video); } catch (e) { alert(e.message); return; }
+    try {
+      const data = await api('/api/call', { method: 'POST', body: { action: 'start', to: username, video } });
+      call = { id: data.call.id, peer: username, video, role: 'caller', state: 'ringing', local, pendingIce: [], muted: false, camOff: !local.getVideoTracks().length };
+      call.pc = makePeer(data.ice);
+      showCall();
+      const offer = await call.pc.createOffer();
+      await call.pc.setLocalDescription(offer);
+      sendSignal({ type: 'offer', sdp: offer.sdp });
+      if (call.camOff && video) sendSignal({ type: 'cam', off: true });
+      startCallLoop();
+    } catch (err) {
+      local.getTracks().forEach((t) => t.stop());
+      if (call) endCallLocal('', true);
+      if (err.message !== 'Logged out') alert(err.message);
+    }
+  }
+
+  let incoming = null; // the call ringing for you right now
+  function showIncoming(info) {
+    if (call || ringShownFor === info.id) return;
+    ringShownFor = info.id;
+    incoming = info;
+    const p = profileOf(info.from);
+    setAvatar($('ringAvatar'), p);
+    $('ringName').textContent = p.displayName;
+    $('ringType').textContent = info.video ? 'Incoming video call…' : 'Incoming voice call…';
+    $('incomingModal').classList.remove('hidden');
+  }
+  function hideIncoming() {
+    $('incomingModal').classList.add('hidden');
+    incoming = null;
+  }
+  // The regular poll reports calls ringing for you; this keeps the popup in sync with it.
+  function syncIncoming(info) {
+    if (incoming && $('incomingModal').classList.contains('hidden')) { incoming = null; } // closed with Esc = ignore
+    if (incoming && (!info || info.id !== incoming.id)) hideIncoming(); // caller hung up
+    if (info && !call && !incoming) showIncoming(info);
+  }
+  $('ringDecline').onclick = () => {
+    const inc = incoming;
+    hideIncoming();
+    if (inc) api('/api/call', { method: 'POST', body: { action: 'decline', id: inc.id } }).catch(() => {});
+  };
+  $('ringAccept').onclick = async () => {
+    const inc = incoming;
+    if (!inc) return;
+    hideIncoming();
+    let local;
+    try { local = await getMedia(inc.video); } catch (e) {
+      alert(e.message);
+      api('/api/call', { method: 'POST', body: { action: 'decline', id: inc.id } }).catch(() => {});
+      return;
+    }
+    try {
+      const data = await api('/api/call', { method: 'POST', body: { action: 'accept', id: inc.id } });
+      call = { id: inc.id, peer: inc.from, video: inc.video, role: 'callee', state: 'active', local, pendingIce: [], muted: false, camOff: !local.getVideoTracks().length };
+      call.pc = makePeer(data.ice);
+      if (call.camOff && call.video) sendSignal({ type: 'cam', off: true });
+      showCall();
+      startCallLoop();
+      callTick();
+    } catch (err) {
+      local.getTracks().forEach((t) => t.stop());
+      if (err.message !== 'Logged out') showBanner(err.message, 4000);
+    }
+  };
+
+  function showCall() {
+    const p = profileOf(call.peer);
+    setAvatar($('callPeerAvatar'), p);
+    $('callPeerName').textContent = p.displayName;
+    $('callBarName').textContent = p.displayName;
+    $('localVideo').srcObject = call.local;
+    $('callOverlay').classList.remove('hidden', 'mini');
+    closeNav();
+    renderCall();
+  }
+
+  function renderCall() {
+    if (!call) return;
+    const pc = call.pc;
+    const connected = pc && pc.connectionState === 'connected';
+    let status;
+    if (call.state === 'ringing') status = 'Calling…';
+    else if (!connected) status = 'Connecting…';
+    else status = fmtDur(Date.now() - (call.connectedAt || Date.now()));
+    $('callStatus').textContent = status;
+    $('callBarStatus').textContent = (call.video ? 'Video call · ' : 'Voice call · ') + status;
+    const rv = $('remoteVideo');
+    const remoteVid = rv.srcObject?.getVideoTracks?.().find((t) => t.readyState === 'live' && !t.muted);
+    const showRemote = call.video && connected && remoteVid && !call.peerCamOff;
+    rv.classList.toggle('off', !showRemote);
+    $('callPeer').classList.toggle('hidden', !!showRemote);
+    $('localVideo').classList.toggle('off', !call.video || call.camOff);
+    $('callCam').classList.toggle('hidden', !call.video || !call.local.getVideoTracks().length);
+    $('callCam').classList.toggle('toggled', call.camOff);
+    $('callCam').title = call.camOff ? 'Turn camera on' : 'Turn camera off';
+    $('callMute').classList.toggle('toggled', call.muted);
+    $('callMute').title = call.muted ? 'Unmute' : 'Mute microphone';
+  }
+
+  function endCallLocal(msg, notify) {
+    if (!call) return;
+    const c = call;
+    call = null;
+    clearInterval(callPollTimer); callPollTimer = null;
+    clearInterval(callClock); callClock = null;
+    if (notify) api('/api/call', { method: 'POST', body: { action: 'hangup', id: c.id } }).catch(() => {});
+    try { c.pc?.close(); } catch {}
+    c.local?.getTracks().forEach((t) => t.stop());
+    $('remoteVideo').srcObject = null;
+    $('localVideo').srcObject = null;
+    $('callOverlay').classList.add('hidden');
+    if (msg) showBanner(msg, 4000);
+  }
+
+  $('callEnd').onclick = () => endCallLocal('', true);
+  $('callMute').onclick = () => {
+    if (!call) return;
+    call.muted = !call.muted;
+    call.local.getAudioTracks().forEach((t) => { t.enabled = !call.muted; });
+    renderCall();
+  };
+  $('callCam').onclick = () => {
+    if (!call) return;
+    call.camOff = !call.camOff;
+    call.local.getVideoTracks().forEach((t) => { t.enabled = !call.camOff; });
+    sendSignal({ type: 'cam', off: call.camOff });
+    renderCall();
+  };
+  $('callMin').onclick = () => $('callOverlay').classList.toggle('mini');
+  $('cardCall').onclick = () => startCall(cardFor, false);
+  $('cardVideo').onclick = () => startCall(cardFor, true);
+
+  // Closing/reloading the tab hangs up so the other person isn't left waiting.
+  window.addEventListener('pagehide', () => {
+    if (!call || !token) return;
+    try {
+      fetch('/api/call', {
+        method: 'POST', keepalive: true,
+        headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token, 'X-Device': DEVICE },
+        body: JSON.stringify({ action: 'hangup', id: call.id }),
+      });
+    } catch {}
+  });
+  // Locking or logging out ends any call right away (and ignores anyone ringing).
+  function stopAllCalls() {
+    if (incoming) hideIncoming();
+    endCallLocal('', true);
+  }
 
   /* ---------- layout ---------- */
   function closeNav() { $('nav').classList.remove('open'); $('scrim').classList.remove('show'); }

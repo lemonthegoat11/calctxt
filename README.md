@@ -15,6 +15,19 @@ photo attachments (button, paste or drag-and-drop), channels, an online list, an
 - **See someone's profile:** click their name or picture on a message, or in the Online list. It shows their bio and when they joined.
 - The tab title and icon always say "Calculator".
 
+## Voice & video calls
+
+- Click someone's name (on a message or in the Online list), then **📞 Voice call** or **🎥 Video call**.
+  They get a ringing popup with **Accept** / **Decline**. It rings for 40 seconds.
+- In a call: **mute**, **camera on/off** (video calls), **minimize** (shrinks to a small bar so you can keep chatting), and **hang up**.
+- Calls are 1-on-1 and **peer-to-peer**: the audio and video go straight between the two browsers. The server
+  only passes the short setup messages, so calls don't use your Render bandwidth or Upstash storage.
+- Locking (Esc or the lock button), logging out, or closing the tab hangs up right away. Nobody can ring you while the calculator is showing.
+- The browser asks for microphone/camera permission the first time. Calls need the `https://` address (Render gives you that).
+- **If calls ring but never connect** ("Couldn't connect the call"), one of you is on a strict network (some school/work
+  Wi-Fi or mobile data). Fix it with a free TURN relay: sign up at e.g. metered.ca → TURN server, then in Render → **Environment** add
+  `TURN_URL` (e.g. `turn:global.relay.metered.ca:80,turns:global.relay.metered.ca:443`), `TURN_USERNAME`, and `TURN_CREDENTIAL`.
+
 ## Applications (who gets in)
 
 - After someone types the unlock code and makes an account, they have to fill out an application:
@@ -104,6 +117,8 @@ Open http://localhost:3000.
 | `api/poll.js` | New messages, channels, who's online, profiles (polled every 2s) |
 | `api/send.js` | Posts a message |
 | `api/apply.js` | Sends a new account's application |
+| `api/call.js` | Starts/answers/ends calls and passes WebRTC setup messages |
+| `api/_calls.js` | Call storage and TURN/STUN settings |
 | `api/servers.js` | Create / join / leave / delete servers, invites, kick & ban |
 | `api/_servers.js` | Server storage and who's in which server |
 | `api/channels.js` | Create / update / delete channels, manage members |
