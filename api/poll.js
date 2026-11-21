@@ -1,6 +1,7 @@
 import { pipeline, route, cleanChannel, parseList, ONLINE_WINDOW_MS } from './_store.js';
 import { requireUser, userKey, publicUser, parseUser, isStaff } from './_auth.js';
 import { parseChannel, canView, channelInfo } from './_channels.js';
+import { ringKey, getCall } from './_calls.js';
 import { MAIN, MAIN_SERVER, loadServer, chanListKey, chanKey, msgsKey, memKey, serverInfo, userServers } from './_servers.js';
 
 // GET /api/poll?server=ID&channel=general&after=<ts>&rail=1
@@ -22,7 +23,14 @@ export default route(async (req, res) => {
     ['ZADD', 'chat:online', now, me.username],
     ['ZREMRANGEBYSCORE', 'chat:online', 0, now - ONLINE_WINDOW_MS],
     ['ZRANGEBYSCORE', 'chat:online', now - ONLINE_WINDOW_MS, '+inf'],
+    ['GET', ringKey(me.username)],
   ]);
+  // Someone calling you right now?
+  let incomingCall = null;
+  if (out[5]) {
+    const c = await getCall(out[5]);
+    if (c && c.state === 'ringing' && c.to === me.username) incomingCall = { id: c.id, from: c.from, video: c.video };
+  }
   const names = ['general', ...out[1].filter((c) => c !== 'general')];
   const onlineAll = out[4] || [];
 
@@ -38,7 +46,7 @@ export default route(async (req, res) => {
   const allowed = !!current && canView(current, me, server);
   const recent = allowed ? parseList(out[0]) : [];
 
-  const wanted = [...new Set([...recent.map((m) => m.user), ...online, ...visible.flatMap((c) => [c.owner, ...c.members])].filter(Boolean))];
+  const wanted = [...new Set([...recent.map((m) => m.user), ...online, ...visible.flatMap((c) => [c.owner, ...c.members]), incomingCall?.from].filter(Boolean))];
   const users = {};
   if (wanted.length) {
     const raws = (await pipeline([['MGET', ...wanted.map(userKey)]]))[0];
@@ -56,6 +64,7 @@ export default route(async (req, res) => {
     channels: visible.map((c) => channelInfo(c, me, server)),
     online,
     users,
+    incomingCall,
     now,
   };
   if (isStaff(me)) body.pendingApps = (await pipeline([['SCARD', 'chat:pending']]))[0] || 0;
