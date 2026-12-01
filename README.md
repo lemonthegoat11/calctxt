@@ -1,6 +1,6 @@
 ﻿# Calculator (secretly a chat app)
 
-Opens as a normal working calculator. Type the secret equation and press **=** to unlock a
+Opens as a normal working calculator. Type **14789325+33** and press **=** to unlock a
 Discord-style group chat.
 
 **Features:** accounts (username + password), profile pictures, display names and name colors,
@@ -37,6 +37,21 @@ photo attachments (button, paste or drag-and-drop), channels, an online list, an
 - The owner and admins see a **red number** on the gold shield when applications are waiting. Open the Admin Panel to read
   them and click **Approve** or **Deny**. Denied people see "Application denied". You can still approve them later from the member list.
 - Accounts made before this feature, the owner, and admins never have to apply.
+
+## Slur filter & message search
+
+- **Racial slurs are blocked automatically** in messages, usernames, display names, bios, server names,
+  channel names, topics and applications. It catches disguised versions too (n1gg3r, n.i.g.g.e.r, spaced
+  letters, repeated letters, accents) without blocking innocent words like Niger, snigger or despicable.
+- **3 strikes:** each try gets a warning ("Warning 1 of 3"). The 3rd try within 24 hours **device bans** the
+  person automatically. They show as **auto-banned** in the Admin Panel with the reason. Unbanning resets their strikes.
+  Signing up with a slur username counts against the device, so the 3rd try blocks that device.
+  The owner and admins are blocked from posting slurs too, but never auto-banned.
+- **Search messages** (Admin Panel → Search messages): type a word, or `@username` for everything someone sent.
+  It searches every saved message in Home, not just the last 100. **Find racial slurs** lists every message
+  containing one (including ones sent before the filter existed), each with a **Delete** button.
+  **Delete all their messages** wipes everything one person sent in Home.
+- The word list lives in `api/_moderation.js` (stored encoded; the comment there explains how to edit it).
 
 ## Moderation
 
@@ -117,6 +132,7 @@ Open http://localhost:3000.
 | `api/poll.js` | New messages, channels, who's online, profiles (polled every 2s) |
 | `api/send.js` | Posts a message |
 | `api/apply.js` | Sends a new account's application |
+| `api/_moderation.js` | Slur filter, strikes and automatic bans |
 | `api/call.js` | Starts/answers/ends calls and passes WebRTC setup messages |
 | `api/_calls.js` | Call storage and TURN/STUN settings |
 | `api/servers.js` | Create / join / leave / delete servers, invites, kick & ban |
@@ -132,6 +148,8 @@ Open http://localhost:3000.
 ## Things to know
 
 - **Changing the unlock code:** edit `const SECRET = '14789325+33'` in `index.html`.
+- **Version number:** the small label in the app's top-right corner (not shown on the calculator) comes from
+  `const APP_VERSION = 'V2.7'` in `index.html`. Bump it with each update: small changes +0.1, big features next whole number.
 - **The disguise isn't secret.** The unlock code is in the page source. Accounts protect the chat itself: you have to log in to read or post.
 - **Anyone who finds the URL can make an account.** There's no invite system.
 - **Photos:** shrunk to max 1600px before upload, avatars to 256px. Anyone with a photo's link can view it (links are random and unguessable). Upstash's free plan holds 256 MB, roughly 1,000+ photos.
