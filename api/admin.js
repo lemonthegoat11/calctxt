@@ -2,7 +2,7 @@ import { cmd, pipeline, route, readBody, cleanChannel } from './_store.js';
 import {
   requireUser, isStaff, userKey, cleanUsername, publicUser, saveUser, parseUser, userBanKeys, statusOf, getProfiles,
 } from './_auth.js';
-import { hasSlur, MAX_BLOCKWORDS, clearBlockWordCache } from './_moderation.js';
+import { hasSlur, MAX_BLOCKWORDS, clearBlockWordCache, BUILTIN_WORDS } from './_moderation.js';
 
 // Every saved message in every Home channel, newest first, as { channel, raw, msg }.
 async function allHomeMessages() {
@@ -139,5 +139,5 @@ export default route(async (req, res) => {
       status: statusOf(u), application: u.application || null,
     };
   });
-  res.status(200).json({ users, signupsOpen: signups !== 'closed', blockWords });
+  res.status(200).json({ users, signupsOpen: signups !== 'closed', blockWords, builtinWords: BUILTIN_WORDS });
 });

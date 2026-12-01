@@ -9,6 +9,9 @@ import { isStaff, saveUser, userBanKeys, deviceId, BANNED_MSG } from './_auth.js
 const ENCODED = 'W3sicmUiOiJuK2krZ3syLH0oPzplK3IrfHUraCt8YStoKnxhK3orfGUrcit6K3xsK2UrdCt8citvKykiLCJzdWIiOnRydWV9LHsicmUiOiJebitpK2crYStbaHN6XSokIiwic3ViIjpmYWxzZX0seyJyZSI6Il5uK2krZytlK3IrcyokIiwic3ViIjpmYWxzZSwibm90RXhhY3QiOiJuaWdlciJ9LHsicmUiOiJrK2kraytlK3M/JCIsInN1YiI6ZmFsc2V9LHsicmUiOiJ3K2UrdCtiK2ErYytrKyIsInN1YiI6dHJ1ZX0seyJyZSI6ImIrZSthK24rZStyKyIsInN1YiI6dHJ1ZX0seyJyZSI6InIrYStnK2grZSthK2QrIiwic3ViIjp0cnVlfSx7InJlIjoidCtvK3crZStsK2grZSthK2QrIiwic3ViIjp0cnVlfSx7InJlIjoiaitpK2crYStiK28rbysiLCJzdWIiOnRydWV9LHsicmUiOiJwK28rcitjK2grbStvK24raytlK3krIiwic3ViIjp0cnVlfSx7InJlIjoiait1K24rZytsK2UrYit1K24rbit5KyIsInN1YiI6dHJ1ZX0seyJyZSI6Il5zK3AraStjK2s/cz8kIiwic3ViIjpmYWxzZX0seyJyZSI6Il5nK28rbytrK3M/JCIsInN1YiI6ZmFsc2V9LHsicmUiOiJeYytoK2krbitrKyg/OnN8eXxpZXMpPyQiLCJzdWIiOmZhbHNlfSx7InJlIjoiXnArYStrK2krcz8kIiwic3ViIjpmYWxzZX0seyJyZSI6Il5rK3kraytlK3M/JCIsInN1YiI6ZmFsc2V9XQ==';
 const PATTERNS = JSON.parse(Buffer.from(ENCODED, 'base64').toString('utf8'))
   .map((p) => ({ ...p, rx: new RegExp(p.re) }));
+// Readable names for the patterns above (same order), shown to the owner/admins in the Admin Panel.
+const LABELS_ENCODED = 'WyJuaWdnZXIgKHBsdXMgbmlnZ2EvLWFoLy1hei8tdWgvLWxldCBlbmRpbmdzIGFuZCB3b3JkcyBjb250YWluaW5nIGl0KSIsIm5pZ2dhIC8gbmlnZ2FzIiwibmlnZXIgKGFzIGEgbWlzc3BlbGxpbmc7IHRoZSBjb3VudHJ5IE5pZ2VyIGlzIGFsbG93ZWQpIiwia2lrZSIsIndldGJhY2siLCJiZWFuZXIiLCJyYWdoZWFkIiwidG93ZWxoZWFkIiwiamlnYWJvbyIsInBvcmNoIG1vbmtleSIsImp1bmdsZSBidW5ueSIsInNwaWMgLyBzcGljayIsImdvb2siLCJjaGluayIsInBha2kiLCJreWtlIl0=';
+export const BUILTIN_WORDS = JSON.parse(Buffer.from(LABELS_ENCODED, 'base64').toString('utf8'));
 // Real words that look like a match: "snigger", "niggard(ly)".
 const SAFE_WORD = /^(?:snigg|niggard)/;
 
