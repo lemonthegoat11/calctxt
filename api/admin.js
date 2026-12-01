@@ -2,7 +2,7 @@ import { cmd, pipeline, route, readBody, cleanChannel } from './_store.js';
 import {
   requireUser, isStaff, userKey, cleanUsername, publicUser, saveUser, parseUser, userBanKeys, statusOf, getProfiles,
 } from './_auth.js';
-import { hasSlur } from './_moderation.js';
+import { hasSlur, MAX_BLOCKWORDS, clearBlockWordCache } from './_moderation.js';
 
 // Every saved message in every Home channel, newest first, as { channel, raw, msg }.
 async function allHomeMessages() {
@@ -66,6 +66,15 @@ export default route(async (req, res) => {
 
     if (b.action === 'signups') {
       await cmd('SET', 'chat:signups', b.open ? 'open' : 'closed');
+    } else if (b.action === 'blockwords') {
+      // Replace the whole Blocked words list: [{ word, strike }]
+      const seen = new Set();
+      const list = (Array.isArray(b.words) ? b.words : [])
+        .map((w) => ({ word: String(w?.word || '').replace(/[\u0000-\u001f]/g, '').trim().slice(0, 40), strike: !!w?.strike }))
+        .filter((w) => w.word && /[a-z0-9]/i.test(w.word) && !seen.has(w.word.toLowerCase()) && seen.add(w.word.toLowerCase()));
+      if (list.length > MAX_BLOCKWORDS) return res.status(400).json({ error: `Up to ${MAX_BLOCKWORDS} blocked words` });
+      await cmd('SET', 'chat:blockwords', JSON.stringify(list));
+      clearBlockWordCache();
     } else {
       const username = cleanUsername(b.username);
       const raw = username && (await cmd('GET', userKey(username)));
@@ -117,7 +126,9 @@ export default route(async (req, res) => {
     }
   }
 
-  const [names, signups] = await pipeline([['LRANGE', 'chat:userlist', 0, -1], ['GET', 'chat:signups']]);
+  const [names, signups, wordsRaw] = await pipeline([['LRANGE', 'chat:userlist', 0, -1], ['GET', 'chat:signups'], ['GET', 'chat:blockwords']]);
+  let blockWords = [];
+  try { blockWords = JSON.parse(wordsRaw || '[]'); } catch {}
   const unique = [...new Set(names)];
   const raws = unique.length ? (await pipeline([['MGET', ...unique.map(userKey)]]))[0] : [];
   const users = raws.filter(Boolean).map((r) => {
@@ -128,5 +139,5 @@ export default route(async (req, res) => {
       status: statusOf(u), application: u.application || null,
     };
   });
-  res.status(200).json({ users, signupsOpen: signups !== 'closed' });
+  res.status(200).json({ users, signupsOpen: signups !== 'closed', blockWords });
 });
