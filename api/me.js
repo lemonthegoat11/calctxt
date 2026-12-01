@@ -2,6 +2,7 @@ import { cmd, route, readBody, cleanDisplayName, cleanColor, isImageId } from '.
 import {
   requireUser, saveUser, fullProfile, hashPassword, verifyPassword, cleanUsername, userKey, parseUser, cleanBio, meView,
 } from './_auth.js';
+import { blockSlurs } from './_moderation.js';
 
 // GET  /api/me           -> your profile
 // GET  /api/me?u=name    -> someone else's profile (name, picture, bio, member since)
@@ -23,6 +24,8 @@ export default route(async (req, res) => {
 
   if (req.method === 'POST') {
     const b = readBody(req);
+    if (await blockSlurs(req, res, user, [b.displayName], { what: 'name', name: true })) return;
+    if (await blockSlurs(req, res, user, [b.bio], { what: 'bio' })) return;
     if (b.displayName !== undefined) user.displayName = cleanDisplayName(b.displayName) || user.username;
     if (b.color !== undefined) user.color = cleanColor(b.color);
     if (b.avatar !== undefined) user.avatar = isImageId(b.avatar) ? b.avatar : null;

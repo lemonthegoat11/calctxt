@@ -5,6 +5,7 @@ import {
   cleanServerId, newServerId, newInvite, parseInvite, srvKey, memKey, userSrvKey, invKey,
   chanListKey, chanKey, msgsKey, getServer, saveServer, isMember, serverInfo, userServers, loadServer,
 } from './_servers.js';
+import { blockSlurs } from './_moderation.js';
 
 const cleanServerName = (s) => String(s || '').replace(/[\u0000-\u001f]/g, '').trim().slice(0, 40);
 
@@ -53,6 +54,7 @@ export default route(async (req, res) => {
   if (b.action === 'create') {
     const name = cleanServerName(b.name);
     if (!name) return res.status(400).json({ error: 'Give your server a name' });
+    if (await blockSlurs(req, res, me, [name], { what: 'server name', name: true })) return;
     const mine = await userServers(me.username);
     if (mine.filter((s) => s.owner === me.username).length >= MAX_OWNED_SERVERS) {
       return res.status(400).json({ error: `You can own up to ${MAX_OWNED_SERVERS} servers` });
@@ -104,6 +106,7 @@ export default route(async (req, res) => {
     if (b.name !== undefined) {
       const name = cleanServerName(b.name);
       if (!name) return res.status(400).json({ error: 'Give your server a name' });
+      if (await blockSlurs(req, res, me, [name], { what: 'server name', name: true })) return;
       server.name = name;
     }
     if (b.icon !== undefined) server.icon = isImageId(b.icon) ? b.icon : null;

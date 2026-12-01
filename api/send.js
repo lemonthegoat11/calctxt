@@ -2,6 +2,7 @@ import { cmd, pipeline, route, cleanChannel, readBody, isImageId, MAX_MESSAGES_P
 import { requireUser } from './_auth.js';
 import { getChannel, canView } from './_channels.js';
 import { loadServer, chanListKey, msgsKey } from './_servers.js';
+import { blockSlurs } from './_moderation.js';
 
 // POST /api/send  { server, channel, text, image? (id from /api/upload) }
 export default route(async (req, res) => {
@@ -16,6 +17,7 @@ export default route(async (req, res) => {
   const text = String(body.text || '').trim().slice(0, 2000);
   const image = isImageId(body.image) ? body.image : null;
   if (!text && !image) return res.status(400).json({ error: 'Empty message' });
+  if (await blockSlurs(req, res, user, [text])) return;
   if (channel !== 'general' && !(await cmd('LRANGE', chanListKey(server.id), 0, -1)).includes(channel)) {
     return res.status(404).json({ error: 'That channel was deleted' });
   }

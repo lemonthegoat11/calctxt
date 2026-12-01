@@ -4,6 +4,7 @@ import {
   getToken, userKey, publicUser, saveUser, BANNED_MSG, parseUser, applyOwner,
   isBlocked, trackUser, isStaff, meView,
 } from './_auth.js';
+import { blockSlurs } from './_moderation.js';
 
 const MAX_FAILS = 10;           // failed logins per username...
 const FAIL_WINDOW = 15 * 60;    // ...per 15 minutes
@@ -31,6 +32,7 @@ export default route(async (req, res) => {
     const username = cleanUsername(rawName);
     if (!username) return res.status(400).json({ error: 'Username must be 3-20 characters: letters, numbers, _ or .' });
     if (password.length < 6 || password.length > 100) return res.status(400).json({ error: 'Password must be at least 6 characters' });
+    if (await blockSlurs(req, res, null, [rawName, body.displayName], { what: 'name', name: true })) return;
     const { salt, hash } = hashPassword(password);
     const user = {
       username,

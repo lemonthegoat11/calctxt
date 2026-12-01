@@ -1,17 +1,68 @@
-import { cmd, pipeline, route, readBody } from './_store.js';
-import { requireUser, isStaff, userKey, cleanUsername, publicUser, saveUser, parseUser, userBanKeys, statusOf } from './_auth.js';
+import { cmd, pipeline, route, readBody, cleanChannel } from './_store.js';
+import {
+  requireUser, isStaff, userKey, cleanUsername, publicUser, saveUser, parseUser, userBanKeys, statusOf, getProfiles,
+} from './_auth.js';
+import { hasSlur } from './_moderation.js';
 
-// GET  /api/admin  -> { users: [...], signupsOpen }
+// Every saved message in every Home channel, newest first, as { channel, raw, msg }.
+async function allHomeMessages() {
+  const names = ['general', ...(await cmd('LRANGE', 'chat:channels', 0, -1)).filter((c) => c !== 'general')];
+  const lists = await pipeline(names.map((n) => ['LRANGE', `chat:msgs:${n}`, 0, -1]));
+  const out = [];
+  names.forEach((channel, i) => (lists[i] || []).forEach((raw) => {
+    try { out.push({ channel, raw, msg: JSON.parse(raw) }); } catch {}
+  }));
+  return out.sort((a, b) => b.msg.ts - a.msg.ts);
+}
+
+// GET  /api/admin                 -> { users: [...], signupsOpen }
+// GET  /api/admin?search=word     -> { results } messages in Home channels containing the word ("@name" = by that user)
+// GET  /api/admin?slurs=1         -> { results } messages in Home channels that contain racial slurs
 // POST /api/admin  { action: "ban" | "unban" | "promote" | "demote" | "approve" | "deny", username, mode?: "normal" | "device" }
 //                  { action: "signups", open: true | false }
-// Owner: everything. Admins: ban/unban regular members, open/close sign-ups.
+//                  { action: "deleteMessage", channel, id }    { action: "purgeUser", username }
+// Owner: everything. Admins: ban/unban regular members, open/close sign-ups, search/delete messages.
 export default route(async (req, res) => {
   const me = await requireUser(req, res);
   if (!me) return;
   if (!isStaff(me)) return res.status(403).json({ error: 'Admins only' });
 
+  if (req.method === 'GET' && (req.query.search !== undefined || req.query.slurs)) {
+    const q = String(req.query.search || '').trim().toLowerCase();
+    const byUser = q.startsWith('@') ? cleanUsername(q.slice(1)) : null;
+    if (!req.query.slurs && !q) return res.status(200).json({ results: [] });
+    const all = await allHomeMessages();
+    const hits = all.filter(({ msg }) => {
+      if (req.query.slurs) return hasSlur(msg.text || '');
+      if (byUser) return msg.user === byUser;
+      return msg.user === q || String(msg.text || '').toLowerCase().includes(q);
+    }).slice(0, 300);
+    const profiles = await getProfiles(hits.map((h) => h.msg.user));
+    return res.status(200).json({
+      results: hits.map(({ channel, msg }) => ({ channel, ...msg, profile: profiles[msg.user] || null })),
+      total: hits.length,
+    });
+  }
+
   if (req.method === 'POST') {
     const b = readBody(req);
+
+    if (b.action === 'deleteMessage') {
+      const channel = cleanChannel(b.channel) || 'general';
+      const key = `chat:msgs:${channel}`;
+      const raw = (await cmd('LRANGE', key, 0, -1)).find((s) => { try { return JSON.parse(s).id === b.id; } catch { return false; } });
+      if (!raw) return res.status(404).json({ error: 'Message not found (maybe already deleted)' });
+      await cmd('LREM', key, 1, raw);
+      return res.status(200).json({ ok: true });
+    }
+
+    if (b.action === 'purgeUser') {
+      const username = cleanUsername(b.username);
+      if (!username) return res.status(400).json({ error: 'No such user' });
+      const mine = (await allHomeMessages()).filter((m) => m.msg.user === username);
+      if (mine.length) await pipeline(mine.map((m) => ['LREM', `chat:msgs:${m.channel}`, 1, m.raw]));
+      return res.status(200).json({ ok: true, deleted: mine.length });
+    }
 
     if (b.action === 'signups') {
       await cmd('SET', 'chat:signups', b.open ? 'open' : 'closed');
@@ -34,7 +85,10 @@ export default route(async (req, res) => {
         }
         target.banKeys = [];
         target.banType = null;
+        target.banReason = null;
+        target.bannedBy = me.username;
         target.banned = b.action === 'ban';
+        if (!target.banned) await cmd('DEL', `chat:strikes:${target.username}`); // fresh start after an unban
         if (target.banned) {
           target.role = null;
           await cmd('SREM', 'chat:pending', target.username);
@@ -70,6 +124,7 @@ export default route(async (req, res) => {
     const u = parseUser(r);
     return {
       ...publicUser(u), banned: !!u.banned, banType: u.banned ? u.banType || 'normal' : null, created: u.created,
+      banReason: u.banned ? u.banReason || null : null, autoBanned: !!u.banned && u.bannedBy === 'auto',
       status: statusOf(u), application: u.application || null,
     };
   });

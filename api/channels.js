@@ -2,6 +2,7 @@ import { cmd, pipeline, route, readBody, cleanChannel, MAX_CHANNELS } from './_s
 import { requireUser, cleanUsername, userKey, publicUser, parseUser, statusOf } from './_auth.js';
 import { getChannel, saveChannel, canManage, channelInfo, MAX_CHANNEL_MEMBERS } from './_channels.js';
 import { MAIN, loadServer, chanListKey, chanKey, msgsKey, memKey } from './_servers.js';
+import { blockSlurs } from './_moderation.js';
 
 // GET  /api/channels?server=ID -> { users } everyone in the server (for adding people to channels)
 // POST /api/channels  (all take server: ID, default "main" = Home)
@@ -30,6 +31,8 @@ export default route(async (req, res) => {
   const action = b.action || 'create';
   const name = cleanChannel(b.name);
   if (!name) return res.status(400).json({ error: 'Invalid channel name' });
+  if (action === 'create' && (await blockSlurs(req, res, me, [b.name], { what: 'channel name', name: true }))) return;
+  if (action === 'update' && b.topic !== undefined && (await blockSlurs(req, res, me, [b.topic], { what: 'topic' }))) return;
   const listKey = chanListKey(server.id);
   const existing = await cmd('LRANGE', listKey, 0, -1);
   const exists = name === 'general' || existing.includes(name);

@@ -1,5 +1,6 @@
 import { cmd, route, readBody } from './_store.js';
 import { requireUser, saveUser, statusOf, meView } from './_auth.js';
+import { blockSlurs } from './_moderation.js';
 
 const clean = (s) => String(s || '').replace(/\r\n?/g, '\n').replace(/[\u0000-\u0009\u000b-\u001f\u007f]/g, '').trim().slice(0, 500);
 
@@ -18,6 +19,7 @@ export default route(async (req, res) => {
   const b = readBody(req);
   const why = clean(b.why);
   const use = clean(b.use);
+  if (await blockSlurs(req, res, user, [why, use], { what: 'application' })) return;
   if (why.length < 10) return res.status(400).json({ error: 'Tell us a bit more about why you want CalcTxt (at least 10 characters).' });
   if (use.length < 10) return res.status(400).json({ error: 'Tell us a bit more about what you will use it for (at least 10 characters).' });
   if (b.understand !== true) return res.status(400).json({ error: 'You have to agree not to leak CalcTxt to people who can\'t be trusted.' });

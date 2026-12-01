@@ -80,6 +80,7 @@ function memExec([op, key, ...args]) {
     case 'INCR': { const v = (+strGet(key) || 0) + 1; mem.strings.set(key, String(v)); return v; }
     case 'EXPIRE': mem.expires.set(key, Date.now() + +args[0] * 1000); return 1;
     case 'RPUSH': list().push(...args); return list().length;
+    case 'LPUSH': list().unshift(...args.reverse()); return list().length;
     case 'LRANGE': { const l = list(); const [s, e] = range(args[0], args[1], l.length); return e > s ? l.slice(s, e) : []; }
     case 'LREM': {
       const l = list(); let n = 0; const max = +args[0] || Infinity;
