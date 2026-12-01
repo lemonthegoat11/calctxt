@@ -19,7 +19,7 @@
   button:disabled { opacity: .6; cursor: default; }
   .hidden { display: none !important; }
 
-  /* ================= CALCULATOR ================= */
+  /* calc */
   #calc { height: 100%; display: flex; align-items: center; justify-content: center; background: #000; }
   .calc-body { width: 100%; max-width: 380px; height: 100%; max-height: 720px; display: flex; flex-direction: column; justify-content: flex-end; padding: 20px 16px calc(24px + env(safe-area-inset-bottom)); user-select: none; }
   .calc-display { flex: 1; display: flex; flex-direction: column; justify-content: flex-end; align-items: flex-end; padding: 0 10px 14px; min-height: 0; }
@@ -33,7 +33,7 @@
   .key.op.active { background: #fff; color: #ff9f0a; }
   .key.zero { grid-column: span 2; aspect-ratio: auto; border-radius: 999px; justify-content: flex-start; padding-left: 30px; }
 
-  /* ================= AUTH ================= */
+  /* lg */
   .app-ver { font-size: 11px; font-weight: 600; color: var(--text-dim); opacity: .7; letter-spacing: .03em; flex-shrink: 0; user-select: none; margin-left: 2px; }
   .app-ver.corner { position: absolute; top: 10px; right: 14px; }
   /* In the chat: top-right of the Online list; in the top bar when that list is hidden or on small screens. */
@@ -97,7 +97,7 @@
   .auth-lock { display: block; margin: 16px auto 0; color: var(--text-dim); font-size: 13px; }
   .auth-lock:hover { color: var(--text); }
 
-  /* ================= CHAT APP ================= */
+  /* ui */
   #app { height: 100%; display: flex; background: var(--bg-2); }
   .nav { display: flex; flex-shrink: 0; }
   .rail { width: 72px; background: var(--bg-0); display: flex; flex-direction: column; align-items: center; padding: 12px 0; gap: 8px; flex-shrink: 0; }
@@ -211,7 +211,7 @@
   .member:hover { background: var(--bg-hover); color: var(--text); }
   .member .name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
-  /* modals */
+  /* md */
   .modal-wrap { position: fixed; inset: 0; background: rgba(0,0,0,.7); display: flex; align-items: center; justify-content: center; z-index: 50; padding: 16px; }
   .modal { background: var(--bg-2); border-radius: 8px; width: 100%; max-width: 440px; overflow: hidden; max-height: 100%; display: flex; flex-direction: column; }
   .modal-inner { padding: 24px 16px 16px; overflow-y: auto; }
@@ -263,7 +263,7 @@
   .ucard-bio.empty { color: var(--text-dim); font-style: italic; }
   .ucard-actions { display: flex; gap: 8px; margin: -4px 0 12px; }
   .ucard-actions .mini { padding: 8px 12px; font-size: 13px; }
-  /* calls */
+  /* ac */
   .ring-card { max-width: 340px; text-align: center; }
   .ring-avatar { display: flex; justify-content: center; margin-bottom: 12px; }
   .ring-avatar .avatar { animation: ringPulse 1.4s ease-out infinite; }
@@ -347,7 +347,7 @@
 </head>
 <body>
 
-<!-- ================= CALCULATOR (the disguise) ================= -->
+<!-- calc -->
 <div id="calc">
   <div class="calc-body">
     <div class="calc-display">
@@ -378,7 +378,7 @@
   </div>
 </div>
 
-<!-- ================= LOGIN / REGISTER ================= -->
+<!-- lg -->
 <div id="auth" class="hidden">
   <span class="app-ver corner"></span>
   <form class="auth-card" id="authForm" autocomplete="on">
@@ -399,7 +399,7 @@
   </form>
 </div>
 
-<!-- ================= APPLICATION (new accounts) ================= -->
+<!-- ap -->
 <div id="gate" class="hidden">
   <span class="app-ver corner"></span>
   <form class="auth-card" id="applyForm">
@@ -427,7 +427,7 @@
   </div>
 </div>
 
-<!-- ================= CHAT APP ================= -->
+<!-- ui -->
 <div id="app" class="hidden">
   <div class="nav" id="nav">
     <nav class="rail">
@@ -509,7 +509,7 @@
   </aside>
 </div>
 
-<!-- profile modal -->
+<!-- pf -->
 <div class="modal-wrap hidden" id="profileModal">
   <form class="modal" id="profileForm">
     <div class="modal-inner">
@@ -548,7 +548,7 @@
   </form>
 </div>
 
-<!-- new channel modal -->
+<!-- ch -->
 <div class="modal-wrap hidden" id="chanModal">
   <form class="modal" id="chanForm">
     <div class="modal-inner">
@@ -565,7 +565,7 @@
   </form>
 </div>
 
-<!-- channel settings -->
+<!-- cs -->
 <div class="modal-wrap hidden" id="csModal">
   <form class="modal" id="csForm">
     <div class="modal-inner">
@@ -597,7 +597,7 @@
   </form>
 </div>
 
-<!-- admin panel -->
+<!-- ad -->
 <div class="modal-wrap hidden" id="adminModal">
   <div class="modal">
     <div class="modal-inner">
@@ -643,7 +643,7 @@
   </div>
 </div>
 
-<!-- create or join a server -->
+<!-- as -->
 <div class="modal-wrap hidden" id="addSrvModal">
   <div class="modal">
     <div class="modal-inner">
@@ -670,7 +670,7 @@
   </div>
 </div>
 
-<!-- invite preview -->
+<!-- iv -->
 <div class="modal-wrap hidden" id="joinModal">
   <div class="modal">
     <div class="modal-inner">
@@ -689,7 +689,7 @@
   </div>
 </div>
 
-<!-- server settings / members -->
+<!-- sv -->
 <div class="modal-wrap hidden" id="srvModal">
   <div class="modal">
     <div class="modal-inner">
@@ -732,7 +732,7 @@
   </div>
 </div>
 
-<!-- incoming call -->
+<!-- rc -->
 <div class="modal-wrap hidden" id="incomingModal">
   <div class="modal ring-card">
     <div class="modal-inner">
@@ -751,7 +751,7 @@
   </div>
 </div>
 
-<!-- active call -->
+<!-- vc -->
 <div class="call-overlay hidden" id="callOverlay">
   <div class="call-stage" id="callStage">
     <video id="remoteVideo" autoplay playsinline></video>
@@ -781,7 +781,7 @@
   </div>
 </div>
 
-<!-- someone's profile card -->
+<!-- uc -->
 <div class="modal-wrap hidden" id="cardModal">
   <div class="modal ucard">
     <div class="ucard-banner" id="cardBanner"></div>
@@ -810,7 +810,7 @@
   </div>
 </div>
 
-<!-- ban type picker -->
+<!-- bn -->
 <div class="modal-wrap hidden" id="banModal">
   <form class="modal" id="banForm">
     <div class="modal-inner">
@@ -837,7 +837,7 @@
   const $ = (id) => document.getElementById(id);
   const SECRET = '14789325+33';
   // Shown in the top-right of the app. Bump this with every update (V2.7 -> V2.8 ..., big features -> V3.0).
-  const APP_VERSION = 'V2.9';
+  const APP_VERSION = 'V3.0';
   document.querySelectorAll('.app-ver').forEach((el) => { el.textContent = APP_VERSION; });
 
   const store = {
