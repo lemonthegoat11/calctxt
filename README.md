@@ -55,7 +55,8 @@ photo attachments (button, paste or drag-and-drop), channels, an online list, an
   Tick **Also counts as a strike** if trying to send it should count toward the 3-strike auto-ban; otherwise it's just refused.
   Works like the slur filter (catches capitals, repeated letters, symbols like 3 for E, spaced-out letters, plurals) and
   applies to messages and names. Changes take effect within ~10 seconds, no redeploy needed. Up to 200 words.
-- The built-in slur list lives in `api/_moderation.js` (stored encoded; the comment there explains how to edit it).
+- **See the built-in list:** Admin Panel → Blocked words → **Built-in** → **Show words** (blurred until you click it).
+  It lives in `api/_moderation.js` (stored encoded so the code file isn't a wall of slurs; the comment there explains how to edit it).
 
 ## Moderation
 
@@ -153,7 +154,7 @@ Open http://localhost:3000.
 
 - **Changing the unlock code:** edit `const SECRET = '14789325+33'` in `index.html`.
 - **Version number:** the small label in the app's top-right corner (not shown on the calculator) comes from
-  `const APP_VERSION = 'V2.8'` in `index.html`. Bump it with each update: small changes +0.1, big features next whole number.
+  `const APP_VERSION = 'V2.9'` in `index.html`. Bump it with each update: small changes +0.1, big features next whole number.
 - **The disguise isn't secret.** The unlock code is in the page source. Accounts protect the chat itself: you have to log in to read or post.
 - **Anyone who finds the URL can make an account.** There's no invite system.
 - **Photos:** shrunk to max 1600px before upload, avatars to 256px. Anyone with a photo's link can view it (links are random and unguessable). Upstash's free plan holds 256 MB, roughly 1,000+ photos.

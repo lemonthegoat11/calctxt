@@ -79,6 +79,10 @@
   .bw-chip .tag { font-size: 10px; font-weight: 700; text-transform: uppercase; color: #fa777c; }
   .bw-chip button { width: 20px; height: 20px; border-radius: 50%; background: var(--bg-3); color: var(--text-dim); font-size: 14px; line-height: 1; flex-shrink: 0; }
   .bw-chip button:hover { background: var(--red); color: #fff; }
+  .bw-builtin-head { display: flex; justify-content: space-between; align-items: center; font-size: 12px; font-weight: 700; text-transform: uppercase; color: var(--text-dim); margin: -6px 0 8px; }
+  .bw-builtin-head .link-btn { text-transform: none; font-weight: 500; font-size: 13px; }
+  .bw-builtin .bw-chip { padding-right: 12px; box-shadow: inset 0 0 0 1px var(--bg-3); color: var(--text); }
+  .bw-builtin.hidden-words .bw-chip span { filter: blur(5px); user-select: none; }
   .badge.pending { background: #f0b232; color: #000; }
   .badge.denied { background: #4e5058; }
   #auth, #gate { position: fixed; inset: 0; background: linear-gradient(135deg, #3b2f8f, #1e1f22 60%); display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 60; }
@@ -621,6 +625,11 @@
       </form>
       <label class="bw-strike"><input type="checkbox" id="bwStrike"> Also counts as a strike (3 strikes in 24h = automatic ban)</label>
       <div class="bw-list" id="bwList"></div>
+      <div class="bw-builtin-head">
+        <span>Built-in (always blocked, always a strike)</span>
+        <button type="button" class="link-btn" id="bwShowBuiltin">Show words</button>
+      </div>
+      <div class="bw-list bw-builtin hidden-words" id="bwBuiltin"></div>
       <h3 class="sec">Members</h3>
       <label class="toggle-row" for="signupToggle">
         <span><b>Allow new sign-ups</b><small>Turn off to stop banned people making new accounts.</small></span>
@@ -828,7 +837,7 @@
   const $ = (id) => document.getElementById(id);
   const SECRET = '14789325+33';
   // Shown in the top-right of the app. Bump this with every update (V2.7 -> V2.8 ..., big features -> V3.0).
-  const APP_VERSION = 'V2.8';
+  const APP_VERSION = 'V2.9';
   document.querySelectorAll('.app-ver').forEach((el) => { el.textContent = APP_VERSION; });
 
   const store = {
@@ -1650,6 +1659,22 @@
       list.appendChild(chip);
     }
   }
+  function renderBuiltinWords() {
+    const el = $('bwBuiltin');
+    el.innerHTML = '';
+    for (const w of adminData.builtinWords || []) {
+      const chip = document.createElement('span');
+      chip.className = 'bw-chip';
+      chip.innerHTML = '<span></span>';
+      chip.firstChild.textContent = w;
+      el.appendChild(chip);
+    }
+  }
+  // Blurred until you click "Show words", so they aren't on screen if someone looks over your shoulder.
+  $('bwShowBuiltin').onclick = () => {
+    const hidden = $('bwBuiltin').classList.toggle('hidden-words');
+    $('bwShowBuiltin').textContent = hidden ? 'Show words' : 'Hide words';
+  };
   function saveBlockWords(words) { return adminCall({ action: 'blockwords', words }); }
   $('bwForm').addEventListener('submit', async (e) => {
     e.preventDefault();
@@ -1666,6 +1691,7 @@
     if (!adminData) return;
     renderApps();
     renderBlockWords();
+    renderBuiltinWords();
     $('signupToggle').checked = adminData.signupsOpen;
     const q = $('userSearch').value.trim().toLowerCase();
     const rank = (u) => (u.banned ? 3 : u.role === 'owner' ? 0 : u.role === 'admin' ? 1 : 2);
