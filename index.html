@@ -68,6 +68,17 @@
   .mres .txt { font-size: 14px; color: var(--text); white-space: pre-wrap; word-wrap: break-word; overflow-wrap: anywhere; }
   .mres .acts { display: flex; flex-direction: column; gap: 4px; flex-shrink: 0; }
   .purge-bar { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 8px; margin: 0 8px 8px; background: var(--bg-1); border-radius: 6px; font-size: 13px; }
+  .modal p.bw-help { text-align: left; margin: -2px 0 10px; font-size: 13px; }
+  .bw-strike { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--text); margin: -6px 0 10px; cursor: pointer; }
+  .bw-strike input { width: 16px; height: 16px; accent-color: var(--red); }
+  .bw-list { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 16px; }
+  .bw-list:empty::before { content: "No custom words yet."; color: var(--text-dim); font-size: 13px; }
+  .bw-chip { display: inline-flex; align-items: center; gap: 6px; background: var(--bg-1); border-radius: 999px; padding: 4px 6px 4px 12px; font-size: 13px; color: var(--text-bright); max-width: 100%; }
+  .bw-chip span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .bw-chip.strike { box-shadow: inset 0 0 0 1px var(--red); }
+  .bw-chip .tag { font-size: 10px; font-weight: 700; text-transform: uppercase; color: #fa777c; }
+  .bw-chip button { width: 20px; height: 20px; border-radius: 50%; background: var(--bg-3); color: var(--text-dim); font-size: 14px; line-height: 1; flex-shrink: 0; }
+  .bw-chip button:hover { background: var(--red); color: #fff; }
   .badge.pending { background: #f0b232; color: #000; }
   .badge.denied { background: #4e5058; }
   #auth, #gate { position: fixed; inset: 0; background: linear-gradient(135deg, #3b2f8f, #1e1f22 60%); display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 60; }
@@ -602,6 +613,14 @@
         <span id="msgSearchInfo"></span>
       </div>
       <div class="msg-results" id="msgResults"></div>
+      <h3 class="sec">Blocked words</h3>
+      <p class="bw-help">Racial slurs are always blocked. Add your own words or phrases here: messages and names containing them won't send.</p>
+      <form class="row-field" id="bwForm">
+        <input class="field" id="bwInput" maxlength="40" placeholder="Word or phrase to block" autocomplete="off" autocapitalize="none" spellcheck="false">
+        <button class="btn" type="submit">Add</button>
+      </form>
+      <label class="bw-strike"><input type="checkbox" id="bwStrike"> Also counts as a strike (3 strikes in 24h = automatic ban)</label>
+      <div class="bw-list" id="bwList"></div>
       <h3 class="sec">Members</h3>
       <label class="toggle-row" for="signupToggle">
         <span><b>Allow new sign-ups</b><small>Turn off to stop banned people making new accounts.</small></span>
@@ -809,7 +828,7 @@
   const $ = (id) => document.getElementById(id);
   const SECRET = '14789325+33';
   // Shown in the top-right of the app. Bump this with every update (V2.7 -> V2.8 ..., big features -> V3.0).
-  const APP_VERSION = 'V2.7';
+  const APP_VERSION = 'V2.8';
   document.querySelectorAll('.app-ver').forEach((el) => { el.textContent = APP_VERSION; });
 
   const store = {
@@ -1614,9 +1633,39 @@
     }
   }
 
+  /* ---------- blocked words (Admin Panel) ---------- */
+  function renderBlockWords() {
+    const list = $('bwList');
+    list.innerHTML = '';
+    for (const w of adminData.blockWords || []) {
+      const chip = document.createElement('span');
+      chip.className = 'bw-chip' + (w.strike ? ' strike' : '');
+      chip.innerHTML = '<span></span>';
+      chip.firstChild.textContent = w.word;
+      if (w.strike) { const t = document.createElement('i'); t.className = 'tag'; t.textContent = 'strike'; chip.appendChild(t); }
+      const x = document.createElement('button');
+      x.type = 'button'; x.title = 'Remove'; x.textContent = '×';
+      x.onclick = () => saveBlockWords((adminData.blockWords || []).filter((o) => o.word !== w.word));
+      chip.appendChild(x);
+      list.appendChild(chip);
+    }
+  }
+  function saveBlockWords(words) { return adminCall({ action: 'blockwords', words }); }
+  $('bwForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const word = $('bwInput').value.trim();
+    if (!word) return;
+    const others = (adminData?.blockWords || []).filter((o) => o.word.toLowerCase() !== word.toLowerCase());
+    await saveBlockWords([...others, { word, strike: $('bwStrike').checked }]);
+    $('bwInput').value = '';
+    $('bwStrike').checked = false;
+    $('bwInput').focus();
+  });
+
   function renderAdmin() {
     if (!adminData) return;
     renderApps();
+    renderBlockWords();
     $('signupToggle').checked = adminData.signupsOpen;
     const q = $('userSearch').value.trim().toLowerCase();
     const rank = (u) => (u.banned ? 3 : u.role === 'owner' ? 0 : u.role === 'admin' ? 1 : 2);
@@ -1945,7 +1994,8 @@
       renderMessages();
       if (!input.value && !err.data?.strike) { input.value = text; autosize(); } // don't put a blocked message back
       if (image && !attachment) { attachment = image; $('attachImg').src = image; $('attachPreview').classList.remove('hidden'); }
-      if (err.message !== 'Logged out') showBanner(err.data?.strike ? err.message : 'Message not sent: ' + err.message, err.data?.strike ? 8000 : 0);
+      const filtered = err.data?.strike || err.data?.blocked;
+      if (err.message !== 'Logged out') showBanner(filtered ? err.message : 'Message not sent: ' + err.message, filtered ? 8000 : 0);
     }
   });
 
