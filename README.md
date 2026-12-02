@@ -24,7 +24,9 @@ photo attachments (button, paste or drag-and-drop), channels, an online list, an
 - **DMs:** the chat-bubble icon at the top of the left rail. Start one with **+** (type a username) or from someone's
   profile (**💬 Message**). Only the two of you can see a DM; it isn't in the Admin Panel search. You can delete your own
   DM messages. The phone and camera buttons at the top of a DM start a call.
-- **Unread:** a white dot next to a server, and a bold channel name, means messages you haven't seen. The DM icon shows how
+- **Unread:** a white dot next to a server, and a bold channel name, means messages you haven't seen. The dot is
+  **blue** when those unread messages include an @mention of you. It disappears once you've read them and comes back
+  when there's something new. The DM icon shows how
   many conversations have something new. Opening a channel marks it read.
 - **@mentions:** type `@` in the message box to pick someone (arrow keys + Enter, or click). Mentions show in blue; messages
   that mention you get a yellow bar. A red number on a channel/server is how many times you were mentioned there.
@@ -173,7 +175,7 @@ Open http://localhost:3000.
 
 - **Changing the unlock code:** edit `const SECRET = '14789325+33'` in `index.html`.
 - **Version number:** the small label in the app's top-right corner (not shown on the calculator) comes from
-  `const APP_VERSION = 'V3.2'` in `index.html`. Bump it with each update: small changes +0.1, big features next whole number.
+  `const APP_VERSION = 'V3.3'` in `index.html`. Bump it with each update: small changes +0.1, big features next whole number.
 - **The disguise isn't secret.** The unlock code is in the page source. Accounts protect the chat itself: you have to log in to read or post.
 - **Anyone who finds the URL can make an account.** There's no invite system.
 - **Photos:** shrunk to max 1600px before upload, avatars to 256px. Anyone with a photo's link can view it (links are random and unguessable). Upstash's free plan holds 256 MB, roughly 1,000+ photos.
