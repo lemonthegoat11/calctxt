@@ -2,7 +2,7 @@ import { cmd, pipeline, route, readBody, cleanDisplayName } from './_store.js';
 import {
   cleanUsername, hashPassword, verifyPassword, randomColor, createSession,
   getToken, userKey, publicUser, saveUser, BANNED_MSG, parseUser, applyOwner,
-  isBlocked, trackUser, isStaff, meView,
+  isBlocked, trackUser, isStaff, meView, reservedKey,
 } from './_auth.js';
 import { blockSlurs } from './_moderation.js';
 
@@ -33,6 +33,8 @@ export default route(async (req, res) => {
     if (!username) return res.status(400).json({ error: 'Username must be 3-20 characters: letters, numbers, _ or .' });
     if (password.length < 6 || password.length > 100) return res.status(400).json({ error: 'Password must be at least 6 characters' });
     if (await blockSlurs(req, res, null, [rawName, body.displayName], { what: 'name', name: true })) return;
+    // someone used to have this name and changed it: keep it reserved for them
+    if (await cmd('GET', reservedKey(username))) return res.status(409).json({ error: 'That username is taken' });
     const { salt, hash } = hashPassword(password);
     const user = {
       username,

@@ -1,7 +1,7 @@
 import crypto from 'node:crypto';
 import { cmd, pipeline } from './_store.js';
 
-const SESSION_TTL = 60 * 60 * 24 * 30; // 30 days
+export const SESSION_TTL = 60 * 60 * 24 * 30; // 30 days
 const COLORS = ['#5865f2', '#eb459e', '#ed4245', '#f0b232', '#23a55a', '#00a8fc', '#9b59b6', '#e67e22', '#1abc9c'];
 
 export const userKey = (username) => `chat:user:${username}`;
@@ -12,9 +12,33 @@ const OWNER = String(process.env.OWNER_USERNAME || '').trim().toLowerCase().repl
 
 export function applyOwner(user) {
   if (!OWNER || !user) return user;
-  if (user.username === OWNER) { user.role = 'owner'; user.banned = false; }
+  // formerNames: the owner keeps owner powers after changing their username in the app
+  if (user.username === OWNER || (user.formerNames || []).includes(OWNER)) { user.role = 'owner'; user.banned = false; }
   else if (user.role === 'owner') user.role = null;
   return user;
+}
+
+/* ---------- username changes ----------
+   When someone changes their username, each old name is "reserved": chat:reserved:<old> = <current name>.
+   Nobody else can sign up with it, and anything still pointing at the old name (old messages,
+   other logged-in devices) gets looked up through it. */
+export const reservedKey = (u) => `chat:reserved:${u}`;
+
+// Current username for a name that might be an old one (or null if unknown).
+export async function resolveUsername(name) {
+  if (!name) return null;
+  const [raw, moved] = await pipeline([['EXISTS', userKey(name)], ['GET', reservedKey(name)]]);
+  if (+raw) return name;
+  return moved || null;
+}
+
+// Every name an account has gone by: [current, ...former].
+export async function allNamesOf(name) {
+  const current = await resolveUsername(cleanUsername(name));
+  if (!current) return [];
+  const raw = await cmd('GET', userKey(current));
+  if (!raw) return [current];
+  return [current, ...(JSON.parse(raw).formerNames || [])];
 }
 
 export function parseUser(raw) {
@@ -56,7 +80,15 @@ export async function getSessionUser(req) {
   if (!token) return null;
   const username = await cmd('GET', `chat:sess:${token}`);
   if (!username) return null;
-  const raw = await cmd('GET', userKey(username));
+  let raw = await cmd('GET', userKey(username));
+  if (!raw) {
+    // this device logged in before a username change: follow it to the new name
+    const moved = await cmd('GET', reservedKey(username));
+    if (moved) {
+      raw = await cmd('GET', userKey(moved));
+      if (raw) await cmd('SET', `chat:sess:${token}`, moved, 'EX', SESSION_TTL);
+    }
+  }
   if (!raw) return null;
   return parseUser(raw);
 }
@@ -107,7 +139,7 @@ export function statusOf(user) {
 
 // What the logged-in user gets back about themselves.
 export function meView(u) {
-  return { ...fullProfile(u), status: statusOf(u), applied: !!u.application };
+  return { ...fullProfile(u), status: statusOf(u), applied: !!u.application, formerNames: u.formerNames || [] };
 }
 
 // Returns the logged-in user, or sends 401/403 and returns null.
@@ -152,15 +184,25 @@ export function cleanBio(s) {
     .slice(0, 190);
 }
 
-// Look up public profiles for a list of usernames.
+// Look up public profiles for a list of usernames. Old usernames (from before someone
+// renamed) map to that person's current profile, so old messages show their new name/picture.
 export async function getProfiles(usernames) {
   const names = [...new Set(usernames.filter(Boolean))];
   if (!names.length) return {};
   const [raws] = await pipeline([['MGET', ...names.map(userKey)]]);
   const out = {};
+  const missing = [];
   raws.forEach((raw, i) => {
-    if (!raw) return;
+    if (!raw) { missing.push(names[i]); return; }
     try { out[names[i]] = publicUser(parseUser(raw)); } catch {}
   });
+  if (missing.length) {
+    const [moved] = await pipeline([['MGET', ...missing.map(reservedKey)]]);
+    const found = missing.map((n, i) => [n, moved[i]]).filter(([, m]) => m);
+    if (found.length) {
+      const [raws2] = await pipeline([['MGET', ...found.map(([, m]) => userKey(m))]]);
+      found.forEach(([old], i) => { if (raws2[i]) try { out[old] = publicUser(parseUser(raws2[i])); } catch {} });
+    }
+  }
   return out;
 }

@@ -80,6 +80,8 @@ function memExec([op, key, ...args]) {
     case 'INCR': { const v = (+strGet(key) || 0) + 1; mem.strings.set(key, String(v)); return v; }
     case 'EXPIRE': mem.expires.set(key, Date.now() + +args[0] * 1000); return 1;
     case 'RPUSH': list().push(...args); return list().length;
+    case 'LSET': { const l = list(); const i = +args[0] < 0 ? l.length + +args[0] : +args[0]; if (i < 0 || i >= l.length) throw new Error('ERR index out of range'); l[i] = args[1]; return 'OK'; }
+    case 'EXISTS': return [key, ...args].filter((k) => strGet(k) !== null || k in mem.lists || k in mem.sets || k in mem.zsets).length;
     case 'LPUSH': list().unshift(...args.reverse()); return list().length;
     case 'LRANGE': { const l = list(); const [s, e] = range(args[0], args[1], l.length); return e > s ? l.slice(s, e) : []; }
     case 'LREM': {

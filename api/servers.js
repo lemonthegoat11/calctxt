@@ -73,7 +73,10 @@ export default route(async (req, res) => {
   if (b.action === 'join') {
     const server = await serverByInvite(parseInvite(b.invite));
     if (!server) return res.status(404).json({ error: 'This invite is invalid or has been reset.' });
-    if (server.bans.includes(me.username)) return res.status(403).json({ error: "You're banned from this server" });
+    // (also catches people who were banned and then changed their username)
+    if ([me.username, ...(me.formerNames || [])].some((n) => server.bans.includes(n))) {
+      return res.status(403).json({ error: "You're banned from this server" });
+    }
     if (!(await isMember(server, me.username))) {
       const [count, joinedList] = await pipeline([['SCARD', memKey(server.id)], ['LRANGE', userSrvKey(me.username), 0, -1]]);
       if (count >= MAX_SERVER_MEMBERS) return res.status(400).json({ error: 'This server is full' });

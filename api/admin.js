@@ -1,6 +1,7 @@
 import { cmd, pipeline, route, readBody, cleanChannel } from './_store.js';
 import {
   requireUser, isStaff, userKey, cleanUsername, publicUser, saveUser, parseUser, userBanKeys, statusOf, getProfiles,
+  allNamesOf,
 } from './_auth.js';
 import { hasSlur, MAX_BLOCKWORDS, clearBlockWordCache, BUILTIN_WORDS } from './_moderation.js';
 
@@ -32,10 +33,13 @@ export default route(async (req, res) => {
     const byUser = q.startsWith('@') ? cleanUsername(q.slice(1)) : null;
     if (!req.query.slurs && !q) return res.status(200).json({ results: [] });
     const all = await allHomeMessages();
+    // a person's messages include ones sent under their old usernames
+    const names = new Set(byUser ? await allNamesOf(byUser) : cleanUsername(q) ? await allNamesOf(q) : []);
+    if (byUser) names.add(byUser);
     const hits = all.filter(({ msg }) => {
       if (req.query.slurs) return hasSlur(msg.text || '');
-      if (byUser) return msg.user === byUser;
-      return msg.user === q || String(msg.text || '').toLowerCase().includes(q);
+      if (byUser) return names.has(msg.user);
+      return names.has(msg.user) || String(msg.text || '').toLowerCase().includes(q);
     }).slice(0, 300);
     const profiles = await getProfiles(hits.map((h) => h.msg.user));
     return res.status(200).json({
@@ -59,7 +63,8 @@ export default route(async (req, res) => {
     if (b.action === 'purgeUser') {
       const username = cleanUsername(b.username);
       if (!username) return res.status(400).json({ error: 'No such user' });
-      const mine = (await allHomeMessages()).filter((m) => m.msg.user === username);
+      const names = new Set([username, ...(await allNamesOf(username))]);
+      const mine = (await allHomeMessages()).filter((m) => names.has(m.msg.user));
       if (mine.length) await pipeline(mine.map((m) => ['LREM', `chat:msgs:${m.channel}`, 1, m.raw]));
       return res.status(200).json({ ok: true, deleted: mine.length });
     }

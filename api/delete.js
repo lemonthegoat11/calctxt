@@ -19,7 +19,8 @@ export default route(async (req, res) => {
   const raw = all.find((s) => { try { return JSON.parse(s).id === b.id; } catch { return false; } });
   if (!raw) return res.status(404).json({ error: 'Message not found' });
   const msg = JSON.parse(raw);
-  if (msg.user !== me.username && !canManage(await getChannel(server, name), me, server)) {
+  const mine = msg.user === me.username || (me.formerNames || []).includes(msg.user); // sent before a username change
+  if (!mine && !canManage(await getChannel(server, name), me, server)) {
     return res.status(403).json({ error: "You can't delete that" });
   }
   await cmd('LREM', key, 1, raw);
