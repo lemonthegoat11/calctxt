@@ -921,7 +921,7 @@
   const $ = (id) => document.getElementById(id);
   const SECRET = '14789325+33';
   // Shown in the top-right of the app. Bump this with every update (V2.7 -> V2.8 ..., big features -> V3.0).
-  const APP_VERSION = 'V3.3';
+  const APP_VERSION = 'V3.4';
   document.querySelectorAll('.app-ver').forEach((el) => { el.textContent = APP_VERSION; });
 
   const store = {
@@ -1048,7 +1048,11 @@
     } catch {
       throw new Error('Connection lost. Retrying…');
     }
-    const data = await r.json().catch(() => ({ error: 'Server returned an invalid response' }));
+    const data = await r.json().catch(() => ({
+      error: r.status === 404
+        ? 'The server is missing part of the app (404). Upload all the newest files to GitHub and let Render redeploy.'
+        : `The server sent back something unexpected (error ${r.status}). Try again in a moment.`,
+    }));
     if (r.status === 401 && token && path !== '/api/auth') { signedOut(); throw new Error('Logged out'); }
     if (data.banned && path !== '/api/auth') { signedOut(); $('authErr').textContent = data.error; throw new Error('Logged out'); }
     if (data.pending && path !== '/api/auth') {
