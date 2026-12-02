@@ -114,6 +114,42 @@
   .rail-srv:hover::before { height: 20px; }
   .rail-srv.active::before { height: 40px; }
   .rail-btn { flex-shrink: 0; }
+  /* unread pills / mention badges */
+  .rail-srv.unread:not(.active)::before { height: 8px; }
+  .rail-srv.unread:not(.active):hover::before { height: 20px; }
+  /* blue dot = something unread there @mentions you */
+  .rail-srv.pinged:not(.active)::before, .chan.unread.pinged:not(.active)::before { background: #3b9dff; }
+  .chan.unread.pinged:not(.active) .cname { color: #8fc8ff; }
+  .dm-btn { color: var(--text-bright); }
+  .dm-btn::before { left: -12px; }
+  .rail-badge { position: absolute; right: -4px; bottom: -4px; min-width: 20px; height: 20px; padding: 0 5px; border-radius: 10px; background: var(--red); color: #fff; font-size: 12px; font-weight: 700; display: flex; align-items: center; justify-content: center; border: 3px solid var(--bg-0); box-sizing: content-box; pointer-events: none; }
+  .chan { position: relative; }
+  .chan.unread:not(.active) { color: var(--text-bright); font-weight: 600; }
+  .chan.unread:not(.active)::before { content: ""; position: absolute; left: -8px; top: 50%; margin-top: -4px; width: 4px; height: 8px; background: #fff; border-radius: 0 4px 4px 0; }
+  .ment-badge { margin-left: auto; background: var(--red); color: #fff; font-size: 11px; font-weight: 700; border-radius: 9px; min-width: 16px; height: 16px; padding: 0 5px; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
+  .ment-badge + .gear { margin-left: 4px; }
+  .chan .dm-av { width: 32px; height: 32px; font-size: 14px; }
+  .chan.dm { padding: 5px 8px; gap: 10px; }
+  /* DMs */
+  .dm-none { color: var(--text-dim); font-size: 13px; padding: 8px; line-height: 1.4; }
+  .dm-call-btns { display: flex; gap: 2px; }
+  .dm-call-btns.hidden { display: none; }
+  .dm-empty { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 8px; padding: 24px; color: var(--text-dim); }
+  .dm-empty .big { font-size: 48px; }
+  .dm-empty h2 { color: var(--text-bright); font-size: 22px; }
+  .dm-empty .btn { margin-top: 8px; }
+  /* @mentions */
+  .mention { background: rgba(88,101,242,.3); color: #c9cdfb; border-radius: 3px; padding: 0 2px; font-weight: 500; cursor: pointer; }
+  .mention:hover { background: var(--accent); color: #fff; }
+  .msg.mentioned { background: rgba(240,178,50,.1); box-shadow: inset 2px 0 0 #f0b232; }
+  .msg.mentioned:hover { background: rgba(240,178,50,.14); }
+  .composer { position: relative; }
+  .mention-pop { position: absolute; left: 16px; right: 16px; bottom: calc(100% - 8px); background: var(--bg-1); border-radius: 8px; padding: 8px 0; box-shadow: 0 8px 24px rgba(0,0,0,.45); z-index: 25; max-height: 280px; overflow-y: auto; }
+  .mention-pop h4 { font-size: 12px; text-transform: uppercase; color: var(--text-dim); padding: 0 12px 6px; }
+  .mopt { display: flex; align-items: center; gap: 10px; padding: 6px 12px; cursor: pointer; font-size: 15px; color: var(--text-bright); }
+  .mopt small { color: var(--text-dim); font-size: 13px; }
+  .mopt.sel, .mopt:hover { background: var(--bg-hover); }
+  .mopt .avatar { width: 24px; height: 24px; font-size: 11px; }
   button.server-head { width: 100%; justify-content: space-between; text-align: left; font-size: 15px; gap: 8px; }
   button.server-head:hover { background: var(--bg-hover); }
   button.server-head span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -433,6 +469,11 @@
 <div id="app" class="hidden">
   <div class="nav" id="nav">
     <nav class="rail">
+      <button type="button" class="rail-srv dm-btn" id="dmRailBtn" title="Direct Messages">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M4 3h16a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H9l-5 4v-4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zm3 6v2h10V9zm0 4v2h7v-2z"/></svg>
+        <span class="rail-badge hidden" id="dmBadge"></span>
+      </button>
+      <div class="rail-sep"></div>
       <div class="rail-list" id="railList"></div>
       <div class="rail-sep"></div>
       <button class="rail-btn" id="addServerBtn" title="Create or join a server">
@@ -452,7 +493,7 @@
         <svg id="serverChevron" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M7 10l5 5 5-5z"/></svg>
       </button>
       <div class="channels">
-        <div class="cat"><span>Text Channels</span><button id="addChan" title="Create channel">+</button></div>
+        <div class="cat"><span id="catLabel">Text Channels</span><button id="addChan" title="Create channel">+</button></div>
         <div id="chanList"></div>
       </div>
       <div class="me">
@@ -474,6 +515,14 @@
         <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
       </button>
       <h1><span id="chanHash">#</span><b id="chanTitle">general</b><span class="topic hidden" id="chanTopic"></span></h1>
+      <span class="dm-call-btns hidden" id="dmCallBtns">
+        <button type="button" class="icon-btn" id="dmVoiceBtn" title="Start voice call">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1A17 17 0 0 1 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1z"/></svg>
+        </button>
+        <button type="button" class="icon-btn" id="dmVideoBtn" title="Start video call">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M17 10.5V7a1 1 0 0 0-1-1H4a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-3.5l4 4v-11z"/></svg>
+        </button>
+      </span>
       <button class="icon-btn hidden" id="chanSettingsBtn" title="Channel settings">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M19.4 13a7.6 7.6 0 0 0 0-2l2.1-1.6-2-3.5-2.5 1a7.4 7.4 0 0 0-1.7-1L15 3h-4l-.4 2.7a7.4 7.4 0 0 0-1.7 1l-2.5-1-2 3.5L6.6 11a7.6 7.6 0 0 0 0 2l-2.2 1.6 2 3.5 2.5-1a7.4 7.4 0 0 0 1.7 1L11 21h4l.4-2.7a7.4 7.4 0 0 0 1.7-1l2.5 1 2-3.5zM13 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z" transform="translate(-1 0)"/></svg>
       </button>
@@ -484,7 +533,14 @@
     </header>
     <div class="banner hidden" id="banner"></div>
     <div class="messages" id="messages"></div>
+    <div class="dm-empty hidden" id="dmEmpty">
+      <div class="big">💬</div>
+      <h2>Your direct messages</h2>
+      <p>Pick a conversation on the left, or start a new one.</p>
+      <button type="button" class="btn" id="dmEmptyNew">New message</button>
+    </div>
     <form class="composer" id="composer">
+      <div class="mention-pop hidden" id="mentionPop"></div>
       <div class="composer-box">
         <div class="attach-preview hidden" id="attachPreview">
           <div class="thumb"><img id="attachImg" alt="Attachment preview"><button type="button" class="rm" id="attachRm" title="Remove">×</button></div>
@@ -802,6 +858,7 @@
       <div class="ucard-name"><b id="cardName"></b><span id="cardBadges"></span></div>
       <div class="ucard-user" id="cardUser"></div>
       <div class="ucard-actions" id="cardActions">
+        <button type="button" class="mini" id="cardMsg">💬 Message</button>
         <button type="button" class="mini green" id="cardCall">📞 Voice call</button>
         <button type="button" class="mini" id="cardVideo">🎥 Video call</button>
       </div>
@@ -820,6 +877,21 @@
       <button class="btn" type="button" id="cardClose">Close</button>
     </div>
   </div>
+</div>
+
+<!-- nd -->
+<div class="modal-wrap hidden" id="newDmModal">
+  <form class="modal" id="newDmForm">
+    <div class="modal-inner">
+      <h2>New message</h2>
+      <p>Who do you want to message?</p>
+      <label class="lbl" for="newDmInput">Username</label>
+      <input class="field" id="newDmInput" list="newDmList" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="@username">
+      <datalist id="newDmList"></datalist>
+      <div class="err" id="newDmErr"></div>
+    </div>
+    <div class="modal-foot"><button class="btn ghost" type="button" id="newDmCancel">Cancel</button><button class="btn" type="submit">Message</button></div>
+  </form>
 </div>
 
 <!-- bn -->
@@ -849,7 +921,7 @@
   const $ = (id) => document.getElementById(id);
   const SECRET = '14789325+33';
   // Shown in the top-right of the app. Bump this with every update (V2.7 -> V2.8 ..., big features -> V3.0).
-  const APP_VERSION = 'V3.1';
+  const APP_VERSION = 'V3.3';
   document.querySelectorAll('.app-ver').forEach((el) => { el.textContent = APP_VERSION; });
 
   const store = {
@@ -1395,15 +1467,15 @@
   // Channel links: /channels/<server>/<channel> (like Discord). While the calculator is
   // showing, the address bar is kept at plain "/" so the disguise holds.
   const parseChannelPath = (path) => {
-    const m = String(path).match(/^\/channels\/(main|[a-f0-9]{12})(?:\/([a-z0-9-]{1,24}))?\/?$/);
-    return m ? { server: m[1], channel: m[2] || 'general' } : null;
+    const m = String(path).match(/^\/channels\/(main|dm|[a-f0-9]{12})(?:\/([a-z0-9-]{1,24}))?\/?$/);
+    return m ? { server: m[1], channel: m[2] || (m[1] === 'dm' ? '' : 'general') } : null;
   };
   const urlTarget = parseChannelPath(location.pathname);
   if (urlTarget) {
     store.set('calc.srv', urlTarget.server);
     store.set('calc.ch.' + urlTarget.server, urlTarget.channel);
   }
-  const channelPath = () => `/channels/${server}/${channel}`;
+  const channelPath = () => `/channels/${server}${channel ? '/' + channel : ''}`;
   function updateUrl() {
     if (!unlocked || !me || !$('auth').classList.contains('hidden')) return;
     if (location.pathname === channelPath()) return;
@@ -1420,14 +1492,24 @@
     if (t.server !== server) switchServer(t.server, t.channel);
     else switchChannel(t.channel);
   });
+  // "dm" is a pretend server holding your direct messages; its "channels" are conversations.
+  const DM_META = { id: 'dm', name: 'Direct Messages', icon: null, owner: null, invite: null, isOwner: false, canCreateChannels: false };
   let server = store.get('calc.srv') || 'main';
   let servers = [HOME];
-  let serverMeta = server === 'main' ? HOME : null;
+  let serverMeta = server === 'main' ? HOME : server === 'dm' ? DM_META : null;
   let railAt = 0; // when the server list was last refreshed
-  const savedChannel = (sid) => store.get('calc.ch.' + sid) || (sid === 'main' && store.get('calc.ch')) || 'general';
+  const savedChannel = (sid) => sid === 'dm'
+    ? store.get('calc.ch.dm') || ''
+    : store.get('calc.ch.' + sid) || (sid === 'main' && store.get('calc.ch')) || 'general';
   let channel = savedChannel(server);
   const GENERAL = () => [{ name: 'general', private: false, topic: '', members: [], canManage: false }];
-  let channels = GENERAL();
+  let channels = server === 'dm' ? [] : GENERAL();
+  let dms = [];             // your DM conversations [{ id, with, last, u }]
+  let chanUnread = {};      // this server's channels: { name: { u: unread?, m: mentions } }
+  let serverUnread = {};    // { serverId: { u, m } }
+  let dmUnread = 0;         // how many DMs have something new
+  const inDm = () => server === 'dm';
+  const dmWith = (id = channel) => dms.find((d) => d.id === id)?.with || null;
   const chanInfo = (name) => channels.find((c) => c.name === name);
   const LOCK_SVG = '<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M17 9V7A5 5 0 0 0 7 7v2a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-8a2 2 0 0 0-2-2zM9 7a3 3 0 0 1 6 0v2H9z"/></svg>';
   const GEAR_SVG = '<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M19.4 13a7.6 7.6 0 0 0 0-2l2.1-1.6-2-3.5-2.5 1a7.4 7.4 0 0 0-1.7-1L15 3h-4l-.4 2.7a7.4 7.4 0 0 0-1.7 1l-2.5-1-2 3.5L6.6 11a7.6 7.6 0 0 0 0 2l-2.2 1.6 2 3.5 2.5-1a7.4 7.4 0 0 0 1.7 1L11 21h4l.4-2.7a7.4 7.4 0 0 0 1.7-1l2.5 1 2-3.5zM13 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z" transform="translate(-1 0)"/></svg>';
@@ -1459,16 +1541,18 @@
     polling = true;
     const forChannel = channel;
     const forServer = server;
-    const wantRail = Date.now() - railAt > 15000;
+    const wantRail = Date.now() - railAt > 6000; // server list + unread dots every ~6s
     try {
       const q = { server: forServer, channel: forChannel, after: String(lastTs) };
       if (wantRail) q.rail = '1';
+      if (!document.hidden) q.focus = '1'; // you're looking: mark this channel read
       const data = await api('/api/poll?' + new URLSearchParams(q));
       if (Date.now() > bannerUntil) showBanner('');
       if (!unlocked || forServer !== server) return;
       if (data.servers) { railAt = Date.now(); setServers(data.servers); }
       if (data.pendingApps !== undefined) setAppCount(data.pendingApps);
       if (data.users) for (const [n, p] of Object.entries(data.users)) users[n] ||= p;
+      applyUnread(data, forServer);
       syncIncoming(data.incomingCall);
       if (data.server && JSON.stringify(data.server) !== JSON.stringify(serverMeta)) {
         serverMeta = data.server;
@@ -1487,7 +1571,12 @@
         renderChannels(); renderHeader(); profilesChanged = true;
         if (!$('csModal').classList.contains('hidden')) renderChanSettings();
       }
-      if (data.noAccess && channel !== 'general') {
+      if (data.noAccess && inDm() && channel) {
+        switchChannel('');
+        showBanner("That conversation doesn't exist.", 5000);
+        return;
+      }
+      if (data.noAccess && !inDm() && channel !== 'general') {
         const gone = channel;
         switchChannel('general');
         showBanner(`#${gone} was deleted or you were removed from it.`, 5000);
@@ -1511,6 +1600,27 @@
     } finally {
       polling = false;
     }
+  }
+
+  // Unread dots / mention badges from a poll.
+  function applyUnread(data, forServer) {
+    let railDirty = false, chansDirty = false;
+    if (data.serverUnread && JSON.stringify(data.serverUnread) !== JSON.stringify(serverUnread)) { serverUnread = data.serverUnread; railDirty = true; }
+    if (data.dmUnread !== undefined && data.dmUnread !== dmUnread) { dmUnread = data.dmUnread; railDirty = true; }
+    if (forServer === 'dm' && data.dms) {
+      if (JSON.stringify(data.dms) !== JSON.stringify(dms)) { dms = data.dms; chansDirty = true; }
+      const n = dms.filter((d) => d.u && d.id !== channel).length;
+      if (n !== dmUnread) { dmUnread = n; railDirty = true; }
+      renderHeader();
+    } else if (data.unread) {
+      if (JSON.stringify(data.unread) !== JSON.stringify(chanUnread)) { chanUnread = data.unread; chansDirty = true; }
+      // this server's own dot comes from its channels (fresher than the rail's)
+      const vals = Object.entries(chanUnread).filter(([n]) => !(n === channel && !document.hidden)).map(([, v]) => v);
+      const mine = { u: vals.some((v) => v.u), m: vals.reduce((s, v) => s + v.m, 0) };
+      if (JSON.stringify(serverUnread[forServer]) !== JSON.stringify(mine)) { serverUnread = { ...serverUnread, [forServer]: mine }; railDirty = true; }
+    }
+    if (chansDirty) renderChannels();
+    if (railDirty) renderRail();
   }
 
   function showBanner(text, holdMs = 0) {
@@ -1550,8 +1660,26 @@
     h = h.replace(/`([^`\n]+)`/g, '<code>$1</code>');
     h = h.replace(/\*\*([^*\n]+)\*\*/g, '<b>$1</b>');
     h = h.replace(/(https?:\/\/[^\s<]+[^\s<.,:;"')\]])/g, '<a href="$1" target="_blank" rel="noopener noreferrer">$1</a>');
+    // @mentions (not inside links or emails)
+    h = h.replace(/(^|[^a-z0-9_.@\/="#;&])@([a-z0-9_.]{3,20})/gi, (all, pre, name) => {
+      const n = name.toLowerCase().replace(/\.+$/, '');
+      const tail = name.slice(n.length);
+      const p = users[n];
+      return `${pre}<span class="mention" data-u="${n}">@${escapeHtml(p ? p.displayName : n)}</span>${tail}`;
+    });
     return h;
   }
+  // Does this message @mention you (or one of your old usernames)?
+  function mentionsMe(text) {
+    if (!me || !text) return false;
+    const names = [me.username, ...myFormerNames];
+    return [...String(text).matchAll(/(?:^|[^a-z0-9_.@])@([a-z0-9_.]{3,20})/gi)]
+      .some((m) => names.includes(m[1].toLowerCase().replace(/\.+$/, '')));
+  }
+  $('messages').addEventListener('click', (e) => {
+    const m = e.target.closest('.mention');
+    if (m) openCard(m.dataset.u);
+  });
   function timeStr(ts) {
     const d = new Date(ts), now = new Date();
     const t = d.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
@@ -1569,14 +1697,22 @@
     const frag = document.createDocumentFragment();
     const w = document.createElement('div');
     w.className = 'welcome';
-    w.innerHTML = `<div class="big">#</div><h2>Welcome to #${escapeHtml(channel)}!</h2><p>This is the start of the #${escapeHtml(channel)} channel.</p>`;
+    if (inDm()) {
+      const p = users[dmWith()] || { username: dmWith() || '', displayName: dmWith() || '' };
+      w.innerHTML = '<div class="avatar xl" style="margin-bottom:8px"></div><h2></h2><p></p>';
+      setAvatar(w.firstChild, p);
+      w.querySelector('h2').textContent = p.displayName;
+      w.querySelector('p').textContent = `This is the beginning of your direct messages with @${p.username}. Only the two of you can see them.`;
+    } else {
+      w.innerHTML = `<div class="big">#</div><h2>Welcome to #${escapeHtml(channel)}!</h2><p>This is the start of the #${escapeHtml(channel)} channel.</p>`;
+    }
     frag.appendChild(w);
     let prev = null;
     for (const m of messages) {
       const p = profileFor(m);
       const cont = prev && prev.user === m.user && m.ts - prev.ts < 5 * 60 * 1000;
       const row = document.createElement('div');
-      row.className = 'msg' + (cont ? ' cont' : '') + (m.pending ? ' pending' : '');
+      row.className = 'msg' + (cont ? ' cont' : '') + (m.pending ? ' pending' : '') + (!inDm() && mentionsMe(m.text) ? ' mentioned' : '');
       if (cont) {
         row.innerHTML = `<div class="gutter">${new Date(m.ts).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}</div><div class="msg-body"><div class="msg-text"></div></div>`;
       } else {
@@ -1881,17 +2017,51 @@
   }
   $('lightbox').onclick = () => $('lightbox').classList.add('hidden');
 
+  function renderDmList() {
+    const list = $('chanList');
+    list.innerHTML = '';
+    if (!dms.length) {
+      const p = document.createElement('p');
+      p.className = 'dm-none';
+      p.textContent = 'No conversations yet. Click + to message someone.';
+      list.appendChild(p);
+      return;
+    }
+    for (const d of dms) {
+      const p = users[d.with] || { username: d.with, displayName: d.with };
+      const b = document.createElement('div');
+      const unread = d.u && d.id !== channel;
+      b.className = 'chan dm' + (d.id === channel ? ' active' : '') + (unread ? ' unread' : '');
+      b.setAttribute('role', 'button');
+      b.tabIndex = 0;
+      b.title = '@' + p.username;
+      b.innerHTML = '<div class="avatar dm-av"></div><span class="cname"></span>';
+      setAvatar(b.querySelector('.avatar'), p);
+      b.querySelector('.cname').textContent = p.displayName;
+      b.onclick = () => { switchChannel(d.id); closeNav(); };
+      b.onkeydown = (e) => { if (e.key === 'Enter') b.click(); };
+      list.appendChild(b);
+    }
+  }
+
   function renderChannels() {
+    if (inDm()) return renderDmList();
     const list = $('chanList');
     list.innerHTML = '';
     channels.forEach((c) => {
       const b = document.createElement('div');
-      b.className = 'chan' + (c.name === channel ? ' active' : '');
+      const un = c.name === channel ? {} : chanUnread[c.name] || {};
+      b.className = 'chan' + (c.name === channel ? ' active' : '') + (un.u || un.m ? ' unread' : '') + (un.m ? ' pinged' : '');
       b.setAttribute('role', 'button');
       b.tabIndex = 0;
       b.title = c.private ? 'Private channel' : '';
       b.innerHTML = `<span class="hash">${c.private ? LOCK_SVG : '#'}</span><span class="cname"></span>`;
       b.querySelector('.cname').textContent = c.name;
+      if (un.m) {
+        const mb = document.createElement('span');
+        mb.className = 'ment-badge'; mb.title = 'Mentions'; mb.textContent = un.m > 99 ? '99+' : un.m;
+        b.appendChild(mb);
+      }
       if (c.canManage) {
         const g = document.createElement('button');
         g.className = 'gear'; g.title = 'Channel settings'; g.innerHTML = GEAR_SVG;
@@ -1905,12 +2075,28 @@
   }
 
   function renderHeader() {
+    const emptyDm = inDm() && !channel;
+    $('messages').classList.toggle('hidden', emptyDm);
+    $('composer').classList.toggle('hidden', emptyDm);
+    $('dmEmpty').classList.toggle('hidden', !emptyDm);
+    const partner = inDm() && channel ? dmWith() : null;
+    $('dmCallBtns').classList.toggle('hidden', !partner);
+    if (inDm()) {
+      const p = partner ? users[partner] || { username: partner, displayName: partner } : null;
+      $('chanHash').textContent = '@';
+      $('chanTitle').textContent = p ? p.displayName : channel ? '…' : 'Direct Messages';
+      $('chanTopic').classList.add('hidden');
+      $('chanSettingsBtn').classList.add('hidden');
+      $('input').placeholder = p ? `Message @${p.displayName}` : 'Message';
+      return;
+    }
     const c = chanInfo(channel) || { private: false, topic: '', canManage: false };
     $('chanHash').innerHTML = c.private ? LOCK_SVG : '#';
     $('chanTitle').textContent = channel;
     $('chanTopic').textContent = c.topic || '';
     $('chanTopic').classList.toggle('hidden', !c.topic);
     $('chanSettingsBtn').classList.toggle('hidden', !c.canManage);
+    $('input').placeholder = `Message #${channel}`;
   }
 
   /* ---------- profile cards ---------- */
@@ -1957,6 +2143,7 @@
 
   // Badges: Home shows site owner/admin; other servers show who owns that server.
   function roleFor(p) {
+    if (inDm()) return null;
     if (server === 'main') return p.role || null;
     return serverMeta && p.username === serverMeta.owner ? 'owner' : null;
   }
@@ -1990,7 +2177,10 @@
     store.set('calc.ch.' + server, c);
     updateUrl();
     messages = []; seen.clear(); lastTs = 0; stick = true;
-    $('input').placeholder = `Message #${c}`;
+    // opening it counts as reading it (the next poll confirms)
+    if (chanUnread[c]) chanUnread[c] = { u: false, m: 0 };
+    const d = dms.find((x) => x.id === c);
+    if (d && d.u) { d.u = false; dmUnread = Math.max(0, dmUnread - 1); renderRail(); }
     renderHeader();
     renderChannels();
     renderMessages();
@@ -2039,7 +2229,83 @@
   const input = $('input');
   function autosize() { input.style.height = 'auto'; input.style.height = Math.min(input.scrollHeight, 200) + 'px'; }
   input.addEventListener('input', autosize);
+
+  /* ---------- @mention picker ---------- */
+  const poolCache = {}; // serverId -> { at, list }
+  async function mentionPool(sid = server) {
+    if (sid === 'dm') {
+      const p = dmWith();
+      return p ? [users[p] || { username: p, displayName: p }] : [];
+    }
+    const c = poolCache[sid];
+    if (c && Date.now() - c.at < 60000) return c.list;
+    const list = (await api('/api/channels?server=' + encodeURIComponent(sid))).users;
+    poolCache[sid] = { at: Date.now(), list };
+    for (const u of list) users[u.username] ||= u;
+    return list;
+  }
+  let mentionState = null; // { start, matches, sel }
+  const mentionOpen = () => !!mentionState && !$('mentionPop').classList.contains('hidden');
+  function closeMention() { mentionState = null; $('mentionPop').classList.add('hidden'); }
+  async function updateMention() {
+    const before = input.value.slice(0, input.selectionStart);
+    const m = before.match(/(^|[\s(])@([a-z0-9_.]{0,20})$/i);
+    if (!m) return closeMention();
+    const q = m[2].toLowerCase();
+    const start = before.length - m[2].length - 1;
+    let pool = [];
+    try { pool = await mentionPool(); } catch {}
+    if (input.value.slice(0, input.selectionStart) !== before) return; // typed more meanwhile
+    const matches = pool
+      .filter((u) => u.username !== me?.username)
+      .filter((u) => !q || u.username.startsWith(q) || (u.displayName || '').toLowerCase().includes(q))
+      .sort((a, b) => (b.username.startsWith(q) ? 1 : 0) - (a.username.startsWith(q) ? 1 : 0) || a.username.localeCompare(b.username))
+      .slice(0, 8);
+    if (!matches.length) return closeMention();
+    mentionState = { start, matches, sel: 0 };
+    renderMention();
+  }
+  function renderMention() {
+    const pop = $('mentionPop');
+    pop.innerHTML = '<h4>Members</h4>';
+    mentionState.matches.forEach((u, i) => {
+      const row = document.createElement('div');
+      row.className = 'mopt' + (i === mentionState.sel ? ' sel' : '');
+      row.innerHTML = '<div class="avatar"></div><span></span><small></small>';
+      setAvatar(row.querySelector('.avatar'), u);
+      row.querySelector('span').textContent = u.displayName;
+      row.querySelector('small').textContent = '@' + u.username;
+      row.onmousedown = (e) => { e.preventDefault(); pickMention(i); };
+      pop.appendChild(row);
+    });
+    pop.classList.remove('hidden');
+  }
+  function pickMention(i) {
+    const u = mentionState?.matches[i];
+    if (!u) return;
+    const end = input.selectionStart;
+    input.value = input.value.slice(0, mentionState.start) + '@' + u.username + ' ' + input.value.slice(end);
+    const caret = mentionState.start + u.username.length + 2;
+    input.setSelectionRange(caret, caret);
+    closeMention();
+    autosize();
+    input.focus();
+  }
+  input.addEventListener('input', updateMention);
+  input.addEventListener('click', updateMention);
+  input.addEventListener('blur', () => setTimeout(closeMention, 150));
+
   input.addEventListener('keydown', (e) => {
+    if (mentionOpen()) {
+      const n = mentionState.matches.length;
+      if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+        e.preventDefault();
+        mentionState.sel = (mentionState.sel + (e.key === 'ArrowDown' ? 1 : n - 1)) % n;
+        return renderMention();
+      }
+      if (e.key === 'Enter' || e.key === 'Tab') { e.preventDefault(); return pickMention(mentionState.sel); }
+      if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); return closeMention(); } // don't lock the app
+    }
     if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); $('composer').requestSubmit(); }
   });
 
@@ -2078,7 +2344,7 @@
     closeNav();
     setTimeout(() => $('chanInput').focus(), 50);
   }
-  $('addChan').onclick = openChanModal;
+  $('addChan').onclick = () => (inDm() ? openNewDm() : openChanModal());
   $('chanCancel').onclick = () => $('chanModal').classList.add('hidden');
   $('chanForm').addEventListener('submit', async (e) => {
     e.preventDefault();
@@ -2219,41 +2485,59 @@
     renderRail(); renderServerHead();
   }
 
+  function railBadge(el, n) {
+    let b = el.querySelector('.rail-badge');
+    if (!n) { if (b && el.id !== 'dmRailBtn') b.remove(); else b?.classList.add('hidden'); return; }
+    if (!b) { b = document.createElement('span'); b.className = 'rail-badge'; el.appendChild(b); }
+    b.textContent = n > 99 ? '99+' : String(n);
+    b.classList.remove('hidden');
+  }
+
   function renderRail() {
     const el = $('railList');
     el.innerHTML = '';
     for (const s of servers) {
       const b = document.createElement('button');
       b.type = 'button';
-      b.className = 'rail-srv' + (s.id === server ? ' active' : '');
+      const un = serverUnread[s.id] || {};
+      b.className = 'rail-srv' + (s.id === server ? ' active' : '') + (un.u || un.m ? ' unread' : '') + (un.m ? ' pinged' : '');
       b.title = s.id === 'main' ? `${s.name} (Home)` : s.name;
       setServerIcon(b, s);
+      railBadge(b, un.m || 0); // red number = times you were @mentioned
       b.onclick = () => { switchServer(s.id); };
       el.appendChild(b);
     }
+    const dmBtn = $('dmRailBtn');
+    dmBtn.classList.toggle('active', inDm());
+    dmBtn.classList.toggle('unread', dmUnread > 0);
+    railBadge(dmBtn, dmUnread);
   }
+  $('dmRailBtn').onclick = () => switchServer('dm');
 
   function renderServerHead() {
     const s = serverMeta || servers.find((x) => x.id === server) || { name: '…' };
     $('serverName').textContent = s.name;
-    const home = server === 'main';
-    $('serverHead').classList.toggle('home', home);
-    $('serverChevron').classList.toggle('hidden', home);
-    $('serverHead').title = home ? '' : 'Invite people & server settings';
-    $('addChan').classList.toggle('hidden', !(serverMeta ? serverMeta.canCreateChannels : home));
+    const plain = server === 'main' || inDm();
+    $('serverHead').classList.toggle('home', plain);
+    $('serverChevron').classList.toggle('hidden', plain);
+    $('serverHead').title = plain ? '' : 'Invite people & server settings';
+    $('catLabel').textContent = inDm() ? 'Direct Messages' : 'Text Channels';
+    $('addChan').title = inDm() ? 'New message' : 'Create channel';
+    $('addChan').classList.toggle('hidden', !inDm() && !(serverMeta ? serverMeta.canCreateChannels : server === 'main'));
   }
 
   function switchServer(id, toChannel) {
-    if (id === server) { if (toChannel) switchChannel(toChannel); closeNav(); return; }
+    if (id === server) { if (toChannel !== undefined) switchChannel(toChannel); closeNav(); return; }
     server = id;
     store.set('calc.srv', id);
-    serverMeta = servers.find((s) => s.id === id) || null;
-    channels = GENERAL();
+    serverMeta = id === 'dm' ? DM_META : servers.find((s) => s.id === id) || null;
+    channels = id === 'dm' ? [] : GENERAL();
+    chanUnread = {};
     lastOnline = [];
     $('memberList').innerHTML = '';
     renderRail(); renderServerHead();
-    switchChannel(toChannel || savedChannel(id), true);
-    closeNav();
+    switchChannel(toChannel !== undefined ? toChannel : savedChannel(id), true);
+    if (id !== 'dm' || toChannel) closeNav(); // on phones, keep the DM list open so you can pick one
   }
 
   function upsertServer(info) {
@@ -2361,7 +2645,7 @@
   // server settings / members
   let srvData = { members: [], bans: [] };
   async function openServerSettings() {
-    if (server === 'main' || !serverMeta) return;
+    if (server === 'main' || inDm() || !serverMeta) return;
     $('srvErr').textContent = '';
     $('srvNameInput').value = serverMeta.name;
     $('srvCopy').textContent = 'Copy';
@@ -2728,6 +3012,50 @@
   $('callMin').onclick = () => $('callOverlay').classList.toggle('mini');
   $('cardCall').onclick = () => startCall(cardFor, false);
   $('cardVideo').onclick = () => startCall(cardFor, true);
+  $('dmVoiceBtn').onclick = () => { const p = dmWith(); if (p) startCall(p, false); };
+  $('dmVideoBtn').onclick = () => { const p = dmWith(); if (p) startCall(p, true); };
+
+  /* ---------- direct messages ---------- */
+  async function openDm(username) {
+    if (!username) return;
+    try {
+      const { id, with: other } = await api('/api/dm', { method: 'POST', body: { to: username } });
+      closeCard();
+      $('newDmModal').classList.add('hidden');
+      if (!dms.find((d) => d.id === id)) dms = [{ id, with: other, last: Date.now(), u: false }, ...dms];
+      if (inDm()) switchChannel(id); else switchServer('dm', id);
+      renderChannels();
+    } catch (err) {
+      if (err.message === 'Logged out') return;
+      if (!$('newDmModal').classList.contains('hidden')) $('newDmErr').textContent = err.message;
+      else showBanner(err.message, 4000);
+    }
+  }
+  $('cardMsg').onclick = () => openDm(cardFor);
+
+  async function openNewDm() {
+    $('newDmInput').value = ''; $('newDmErr').textContent = '';
+    $('newDmModal').classList.remove('hidden');
+    closeNav();
+    setTimeout(() => $('newDmInput').focus(), 50);
+    try {
+      const pool = await mentionPool('main');
+      $('newDmList').innerHTML = '';
+      pool.filter((u) => u.username !== me?.username).forEach((u) => {
+        const o = document.createElement('option');
+        o.value = u.username; o.label = u.displayName;
+        $('newDmList').appendChild(o);
+      });
+    } catch {}
+  }
+  $('dmEmptyNew').onclick = openNewDm;
+  $('newDmCancel').onclick = () => $('newDmModal').classList.add('hidden');
+  $('newDmForm').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const name = $('newDmInput').value.trim().replace(/^@/, '').toLowerCase();
+    if (!name) { $('newDmErr').textContent = 'Type a username.'; return; }
+    openDm(name);
+  });
 
   // Closing/reloading the tab hangs up so the other person isn't left waiting.
   window.addEventListener('pagehide', () => {

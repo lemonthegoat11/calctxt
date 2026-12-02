@@ -19,6 +19,18 @@ photo attachments (button, paste or drag-and-drop), channels, an online list, an
 - **See someone's profile:** click their name or picture on a message, or in the Online list. It shows their bio and when they joined.
 - The tab title and icon always say "Calculator".
 
+## Direct messages, unread dots & @mentions
+
+- **DMs:** the chat-bubble icon at the top of the left rail. Start one with **+** (type a username) or from someone's
+  profile (**💬 Message**). Only the two of you can see a DM; it isn't in the Admin Panel search. You can delete your own
+  DM messages. The phone and camera buttons at the top of a DM start a call.
+- **Unread:** a white dot next to a server, and a bold channel name, means messages you haven't seen. The DM icon shows how
+  many conversations have something new. Opening a channel marks it read.
+- **@mentions:** type `@` in the message box to pick someone (arrow keys + Enter, or click). Mentions show in blue; messages
+  that mention you get a yellow bar. A red number on a channel/server is how many times you were mentioned there.
+  Only people who can see that channel get the mention.
+- The browser tab still just says "Calculator" (no unread count), so the disguise holds.
+
 ## Voice & video calls
 
 - Click someone's name (on a message or in the Online list), then **📞 Voice call** or **🎥 Video call**.
@@ -142,6 +154,8 @@ Open http://localhost:3000.
 | `api/send.js` | Posts a message |
 | `api/apply.js` | Sends a new account's application |
 | `api/_rename.js` | Moves an account to a new username |
+| `api/dm.js` | Opens/creates a DM with someone |
+| `api/_unread.js` | Unread tracking, @mentions, DM storage |
 | `api/_moderation.js` | Slur filter, strikes and automatic bans |
 | `api/call.js` | Starts/answers/ends calls and passes WebRTC setup messages |
 | `api/_calls.js` | Call storage and TURN/STUN settings |
@@ -159,7 +173,7 @@ Open http://localhost:3000.
 
 - **Changing the unlock code:** edit `const SECRET = '14789325+33'` in `index.html`.
 - **Version number:** the small label in the app's top-right corner (not shown on the calculator) comes from
-  `const APP_VERSION = 'V3.1'` in `index.html`. Bump it with each update: small changes +0.1, big features next whole number.
+  `const APP_VERSION = 'V3.2'` in `index.html`. Bump it with each update: small changes +0.1, big features next whole number.
 - **The disguise isn't secret.** The unlock code is in the page source. Accounts protect the chat itself: you have to log in to read or post.
 - **Anyone who finds the URL can make an account.** There's no invite system.
 - **Photos:** shrunk to max 1600px before upload, avatars to 256px. Anyone with a photo's link can view it (links are random and unguessable). Upstash's free plan holds 256 MB, roughly 1,000+ photos.
