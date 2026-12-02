@@ -2,6 +2,7 @@ import { cmd, pipeline } from './_store.js';
 import { userKey, reservedKey, SESSION_TTL, saveUser } from './_auth.js';
 import { MAIN, srvKey, memKey, userSrvKey, chanListKey, chanKey, parseServer } from './_servers.js';
 import { parseChannel } from './_channels.js';
+import { readKey, mentionKey, userDmKey, dmKey, dmPairKey, parseDm, isDmId } from './_unread.js';
 
 export const RENAME_COOLDOWN_MS = 10 * 60 * 1000;
 
@@ -35,12 +36,15 @@ export async function renameUser(user, newName, token) {
   if (String(user.displayName || '').toLowerCase() === oldName) moved.displayName = newName;
   if (!(await cmd('SET', userKey(newName), JSON.stringify(moved), 'NX'))) return false;
 
-  const [list, ownerKey, pending, strikes, myServers] = await pipeline([
+  const [list, ownerKey, pending, strikes, myServers, readRaw, mentionList, myDms] = await pipeline([
     ['LRANGE', 'chat:userlist', 0, -1],
     ['GET', 'chat:owner'],
     ['SISMEMBER', 'chat:pending', oldName],
     ['GET', `chat:strikes:${oldName}`],
     ['LRANGE', userSrvKey(oldName), 0, -1],
+    ['GET', readKey(oldName)],
+    ['LRANGE', mentionKey(oldName), 0, -1],
+    ['LRANGE', userDmKey(oldName), 0, -1],
   ]);
   const cmds = [
     ['DEL', userKey(oldName)],
@@ -55,7 +59,26 @@ export async function renameUser(user, newName, token) {
   if (pending === 1) cmds.push(['SREM', 'chat:pending', oldName], ['SADD', 'chat:pending', newName]);
   if (strikes) cmds.push(['SET', `chat:strikes:${newName}`, strikes, 'EX', 24 * 3600], ['DEL', `chat:strikes:${oldName}`]);
   if (myServers.length) cmds.push(['DEL', userSrvKey(oldName)], ['RPUSH', userSrvKey(newName), ...myServers]);
+  // what you've read, your mentions, and your DMs
+  if (readRaw) cmds.push(['SET', readKey(newName), readRaw], ['DEL', readKey(oldName)]);
+  if (mentionList.length) cmds.push(['DEL', mentionKey(oldName)], ['RPUSH', mentionKey(newName), ...mentionList]);
+  if (myDms.length) cmds.push(['DEL', userDmKey(oldName)], ['RPUSH', userDmKey(newName), ...myDms]);
   await pipeline(cmds);
+
+  const dmIds = [...new Set(myDms)].filter(isDmId);
+  if (dmIds.length) {
+    const metas = (await pipeline([['MGET', ...dmIds.map(dmKey)]]))[0];
+    const writes = [];
+    dmIds.forEach((id, i) => {
+      const d = parseDm(metas[i]);
+      if (!d) return;
+      const other = d.users.find((u) => u !== oldName);
+      d.users = d.users.map((u) => (u === oldName ? newName : u));
+      writes.push(['SET', dmKey(id), JSON.stringify(d)]);
+      if (other) writes.push(['DEL', dmPairKey(oldName, other)], ['SET', dmPairKey(newName, other), id]);
+    });
+    if (writes.length) await pipeline(writes);
+  }
 
   // servers you're in: member lists, ownership, and their channels
   const ids = [...new Set(myServers)].filter((id) => id && id !== MAIN);
