@@ -12,6 +12,10 @@ photo attachments (button, paste or drag-and-drop), channels, an online list, an
 - **Reloading** keeps you in the chat on the same channel (that tab only). Locking, logging out, a new tab or
   reopening the browser all go back to the calculator, and the address bar shows plain `/` while it's locked.
 - **Log out / change password / bio:** click your name at the bottom-left.
+- **Change username:** click your name → **Change username**, type the new one and your password. Your messages, servers,
+  channels, owner/admin status and strikes move with you, and you stay logged in on every device. Your old name stays
+  reserved (nobody else can sign up with it; you can switch back). Once every 10 minutes. If you're the owner through
+  `OWNER_USERNAME`, you stay owner after renaming (you can also update that setting in Render to the new name).
 - **See someone's profile:** click their name or picture on a message, or in the Online list. It shows their bio and when they joined.
 - The tab title and icon always say "Calculator".
 
@@ -137,6 +141,7 @@ Open http://localhost:3000.
 | `api/poll.js` | New messages, channels, who's online, profiles (polled every 2s) |
 | `api/send.js` | Posts a message |
 | `api/apply.js` | Sends a new account's application |
+| `api/_rename.js` | Moves an account to a new username |
 | `api/_moderation.js` | Slur filter, strikes and automatic bans |
 | `api/call.js` | Starts/answers/ends calls and passes WebRTC setup messages |
 | `api/_calls.js` | Call storage and TURN/STUN settings |
@@ -154,7 +159,7 @@ Open http://localhost:3000.
 
 - **Changing the unlock code:** edit `const SECRET = '14789325+33'` in `index.html`.
 - **Version number:** the small label in the app's top-right corner (not shown on the calculator) comes from
-  `const APP_VERSION = 'V3.0'` in `index.html`. Bump it with each update: small changes +0.1, big features next whole number.
+  `const APP_VERSION = 'V3.1'` in `index.html`. Bump it with each update: small changes +0.1, big features next whole number.
 - **The disguise isn't secret.** The unlock code is in the page source. Accounts protect the chat itself: you have to log in to read or post.
 - **Anyone who finds the URL can make an account.** There's no invite system.
 - **Photos:** shrunk to max 1600px before upload, avatars to 256px. Anyone with a photo's link can view it (links are random and unguessable). Upstash's free plan holds 256 MB, roughly 1,000+ photos.
