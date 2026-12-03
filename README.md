@@ -175,7 +175,12 @@ Open http://localhost:3000.
 
 - **Changing the unlock code:** edit `const SECRET = '14789325+33'` in `index.html`.
 - **Version number:** the small label in the app's top-right corner (not shown on the calculator) comes from
-  `const APP_VERSION = 'V3.4'` in `index.html`.
+  `const APP_VERSION = 'V3.5'` in `index.html`.
+- **Upstash usage:** the free plan allows 500k commands a month. On Render, the server keeps a copy of what it has
+  read in memory and only asks Upstash for things it hasn't seen yet, while still saving every change to Upstash right
+  away. An idle open chat uses ~0 commands instead of ~26,000 an hour. "Who's online" and call ringing live only in
+  memory. **If you edit data by hand in the Upstash console** (e.g. renaming a channel there), restart the service in
+  Render (or redeploy) so it picks up your edit. To turn the memory copy off, add `UPSTASH_CACHE` = `off` in Render.
 - **New API files work automatically:** `dev-server.js` runs any `api/<name>.js` it finds, so you never have to edit a
   list when a feature adds a file, but you do have to upload that file to GitHub. Bump it with each update: small changes +0.1, big features next whole number.
 - **The disguise isn't secret.** The unlock code is in the page source. Accounts protect the chat itself: you have to log in to read or post.
