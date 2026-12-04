@@ -76,6 +76,26 @@ photo attachments (button, paste or drag-and-drop), channels, an online list, an
 - **See the built-in list:** Admin Panel → Blocked words → **Built-in** → **Show words** (blurred until you click it).
   It lives in `api/_moderation.js` (stored encoded so the code file isn't a wall of slurs; the comment there explains how to edit it).
 
+## Roles
+
+| Role | Who sets it | Can |
+| --- | --- | --- |
+| **Owner** | `OWNER_USERNAME` in Render (or first account) | Everything. Can't be banned or changed. |
+| **Co-owner** | Owner only (Admin Panel → **Make co-owner**) | Everything except: change co-owners, or touch the owner. Can make/remove admins and ban admins. |
+| **Admin** | Owner or a co-owner (**Make admin**) | Ban/unban members, approve applications, search/delete messages, blocked words, sign-ups. |
+
+Nobody can act on someone of the same or higher rank. The **OWNER / CO-OWNER / ADMIN** badges show next to people's
+names everywhere (Home, every other server, DMs). In other servers, whoever created that server also gets a green
+**SERVER OWNER** badge.
+
+## Announcements
+
+- The owner and co-owners: Admin Panel → **Announcement** → type a message, pick how long (1 hour, 1 day, 1 week, or
+  until you remove it) → **Post announcement**.
+- It appears at the top center of everyone's screen within a few seconds (inside the chat only, never over the
+  calculator). Each person can close it with ×; a new announcement shows again. **Remove** takes it down for everyone.
+- One announcement at a time: posting a new one replaces the old one.
+
 ## Moderation
 
 - **Set yourself as owner:** in Render → your service → **Environment**, add `OWNER_USERNAME` = your username
@@ -175,7 +195,7 @@ Open http://localhost:3000.
 
 - **Changing the unlock code:** edit `const SECRET = '14789325+33'` in `index.html`.
 - **Version number:** the small label in the app's top-right corner (not shown on the calculator) comes from
-  `const APP_VERSION = 'V3.5'` in `index.html`.
+  `const APP_VERSION = 'V3.7'` in `index.html`.
 - **Upstash usage:** the free plan allows 500k commands a month. On Render, the server keeps a copy of what it has
   read in memory and only asks Upstash for things it hasn't seen yet, while still saving every change to Upstash right
   away. An idle open chat uses ~0 commands instead of ~26,000 an hour. "Who's online" and call ringing live only in
