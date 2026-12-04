@@ -9,6 +9,15 @@ export const MAX_MESSAGES_PER_CHANNEL = 500;
 export const MAX_CHANNELS = 50;
 export const ONLINE_WINDOW_MS = 30_000;
 
+// The site-wide announcement banner (posted by the owner/co-owners): { id, text, by, byName, ts, until }
+export const ANNOUNCE_KEY = 'chat:announce';
+export function parseAnnouncement(raw) {
+  try {
+    const a = raw ? JSON.parse(raw) : null;
+    return a && (!a.until || a.until > Date.now()) ? a : null;
+  } catch { return null; }
+}
+
 // Sends commands to Upstash (counts toward the monthly command limit).
 async function remote(cmds) {
   if (!cmds.length) return [];

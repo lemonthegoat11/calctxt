@@ -1,4 +1,4 @@
-import { cmd, pipeline, route, cleanChannel, parseList, ONLINE_WINDOW_MS } from './_store.js';
+import { cmd, pipeline, route, cleanChannel, parseList, ONLINE_WINDOW_MS, ANNOUNCE_KEY, parseAnnouncement } from './_store.js';
 import { requireUser, isStaff, getProfiles } from './_auth.js';
 import { parseChannel, canView, channelInfo } from './_channels.js';
 import { ringKey, getCall } from './_calls.js';
@@ -36,7 +36,9 @@ export default route(async (req, res) => {
     ['GET', ringKey(me.username)],
     ['GET', readKey(me.username)],
     ['LRANGE', mentionKey(me.username), 0, 99],
+    ['GET', ANNOUNCE_KEY],
   ]);
+  const announcement = parseAnnouncement(out[8]);
   const read = parseRead(out[6]);
   const mentions = parseMentions(out[7]);
   let readChanged = false;
@@ -102,6 +104,7 @@ export default route(async (req, res) => {
     };
   }
 
+  body.announcement = announcement;
   if (readChanged) await saveRead(me.username, read);
   if (isStaff(me)) body.pendingApps = (await pipeline([['SCARD', 'chat:pending']]))[0] || 0;
   if (req.query.rail) {

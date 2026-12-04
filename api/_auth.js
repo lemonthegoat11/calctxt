@@ -94,7 +94,10 @@ export async function getSessionUser(req) {
 }
 
 export const BANNED_MSG = 'You have been banned from this server.';
-export const isStaff = (u) => u && (u.role === 'owner' || u.role === 'admin');
+// Site roles, highest first: owner > coowner (co-owner) > admin. All three are "staff".
+export const ROLE_RANK = { owner: 3, coowner: 2, admin: 1 };
+export const rankOf = (u) => (u && ROLE_RANK[u.role]) || 0;
+export const isStaff = (u) => rankOf(u) > 0;
 
 /* ---------- device bans ----------
    Browsers can't read real hardware IDs, so a "device" is a random ID the page keeps in

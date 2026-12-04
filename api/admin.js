@@ -1,7 +1,7 @@
-import { cmd, pipeline, route, readBody, cleanChannel } from './_store.js';
+import { cmd, pipeline, route, readBody, cleanChannel, ANNOUNCE_KEY, parseAnnouncement } from './_store.js';
 import {
   requireUser, isStaff, userKey, cleanUsername, publicUser, saveUser, parseUser, userBanKeys, statusOf, getProfiles,
-  allNamesOf,
+  allNamesOf, rankOf, ROLE_RANK,
 } from './_auth.js';
 import { hasSlur, MAX_BLOCKWORDS, clearBlockWordCache, BUILTIN_WORDS } from './_moderation.js';
 
@@ -19,10 +19,14 @@ async function allHomeMessages() {
 // GET  /api/admin                 -> { users: [...], signupsOpen }
 // GET  /api/admin?search=word     -> { results } messages in Home channels containing the word ("@name" = by that user)
 // GET  /api/admin?slurs=1         -> { results } messages in Home channels that contain racial slurs
-// POST /api/admin  { action: "ban" | "unban" | "promote" | "demote" | "approve" | "deny", username, mode?: "normal" | "device" }
+// POST /api/admin  { action: "ban" | "unban" | "approve" | "deny", username, mode?: "normal" | "device" }
+//                  { action: "promote" | "demote", username }               make / remove an admin (owner, co-owner)
+//                  { action: "makeCoowner" | "removeCoowner", username }    (owner only)
 //                  { action: "signups", open: true | false }
 //                  { action: "deleteMessage", channel, id }    { action: "purgeUser", username }
-// Owner: everything. Admins: ban/unban regular members, open/close sign-ups, search/delete messages.
+// Owner: everything. Co-owners: everything except changing co-owners or touching the owner.
+// Admins: ban/unban regular members, approve applications, sign-ups, search/delete messages.
+// Nobody can act on someone of the same or higher rank.
 export default route(async (req, res) => {
   const me = await requireUser(req, res);
   if (!me) return;
@@ -69,7 +73,19 @@ export default route(async (req, res) => {
       return res.status(200).json({ ok: true, deleted: mine.length });
     }
 
-    if (b.action === 'signups') {
+    if (b.action === 'announce' || b.action === 'clearAnnounce') {
+      // Site-wide announcement banner: owner and co-owners only.
+      if (rankOf(me) < ROLE_RANK.coowner) return res.status(403).json({ error: 'Only the owner or a co-owner can post announcements' });
+      if (b.action === 'clearAnnounce') {
+        await cmd('DEL', ANNOUNCE_KEY);
+      } else {
+        const text = String(b.text || '').replace(/\r\n?/g, '\n').replace(/[\u0000-\u0009\u000b-\u001f]/g, '').trim().slice(0, 300);
+        if (!text) return res.status(400).json({ error: 'Write something to announce' });
+        const hours = [1, 24, 168].includes(+b.hours) ? +b.hours : 0; // 0 = until removed
+        const a = { id: Date.now().toString(36), text, by: me.username, byName: me.displayName || me.username, ts: Date.now(), until: hours ? Date.now() + hours * 3600_000 : null };
+        await cmd('SET', ANNOUNCE_KEY, JSON.stringify(a));
+      }
+    } else if (b.action === 'signups') {
       await cmd('SET', 'chat:signups', b.open ? 'open' : 'closed');
     } else if (b.action === 'blockwords') {
       // Replace the whole Blocked words list: [{ word, strike }]
@@ -87,9 +103,12 @@ export default route(async (req, res) => {
       const target = parseUser(raw);
       if (target.username === me.username) return res.status(400).json({ error: "You can't do that to yourself" });
       if (target.role === 'owner') return res.status(403).json({ error: "The owner can't be changed" });
+      // You can only act on people ranked below you (owner > co-owner > admin > member).
+      if (rankOf(target) >= rankOf(me)) {
+        return res.status(403).json({ error: target.role === 'coowner' ? 'Only the owner can do that to a co-owner' : "You can't do that to someone with the same rank as you" });
+      }
 
       if (b.action === 'ban' || b.action === 'unban') {
-        if (target.role === 'admin' && me.role !== 'owner') return res.status(403).json({ error: 'Only the owner can ban admins' });
         // Lift any old device (or old-style IP) ban first (only keys that still point at this user).
         const oldKeys = target.banKeys || [];
         if (oldKeys.length) {
@@ -119,10 +138,13 @@ export default route(async (req, res) => {
         target.status = b.action === 'approve' ? 'approved' : 'denied';
         target.reviewedBy = me.username;
         await cmd('SREM', 'chat:pending', target.username);
-      } else if (b.action === 'promote' || b.action === 'demote') {
-        if (me.role !== 'owner') return res.status(403).json({ error: 'Only the owner can change admins' });
+      } else if (['promote', 'demote', 'makeCoowner', 'removeCoowner'].includes(b.action)) {
+        // admins: made/removed by the owner or a co-owner. co-owners: only by the owner.
+        const coowner = b.action === 'makeCoowner' || b.action === 'removeCoowner';
+        if (coowner && me.role !== 'owner') return res.status(403).json({ error: 'Only the owner can change co-owners' });
+        if (!coowner && rankOf(me) < ROLE_RANK.coowner) return res.status(403).json({ error: 'Only the owner or a co-owner can change admins' });
         if (target.banned) return res.status(400).json({ error: 'Unban them first' });
-        target.role = b.action === 'promote' ? 'admin' : null;
+        target.role = { promote: 'admin', demote: null, makeCoowner: 'coowner', removeCoowner: 'admin' }[b.action];
         if (target.role) { target.status = 'approved'; await cmd('SREM', 'chat:pending', target.username); }
       } else {
         return res.status(400).json({ error: 'Unknown action' });
@@ -131,7 +153,8 @@ export default route(async (req, res) => {
     }
   }
 
-  const [names, signups, wordsRaw] = await pipeline([['LRANGE', 'chat:userlist', 0, -1], ['GET', 'chat:signups'], ['GET', 'chat:blockwords']]);
+  const [names, signups, wordsRaw, annRaw] = await pipeline([['LRANGE', 'chat:userlist', 0, -1], ['GET', 'chat:signups'], ['GET', 'chat:blockwords'], ['GET', ANNOUNCE_KEY]]);
+  const announcement = parseAnnouncement(annRaw);
   let blockWords = [];
   try { blockWords = JSON.parse(wordsRaw || '[]'); } catch {}
   const unique = [...new Set(names)];
@@ -144,5 +167,5 @@ export default route(async (req, res) => {
       status: statusOf(u), application: u.application || null,
     };
   });
-  res.status(200).json({ users, signupsOpen: signups !== 'closed', blockWords, builtinWords: BUILTIN_WORDS });
+  res.status(200).json({ users, signupsOpen: signups !== 'closed', blockWords, builtinWords: BUILTIN_WORDS, announcement });
 });
