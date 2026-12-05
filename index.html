@@ -33,6 +33,70 @@
   .key.op.active { background: #fff; color: #ff9f0a; }
   .key.zero { grid-column: span 2; aspect-ratio: auto; border-radius: 999px; justify-content: flex-start; padding-left: 30px; }
 
+  /* bk: textbook / e-reader disguises */
+  .book { position: fixed; inset: 0; display: flex; flex-direction: column; background: #f4f5f7; color: #1f2328; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; --bk: #2563eb; --bk-soft: #e8efff; }
+  .book.math { --bk: #2563eb; --bk-soft: #e8efff; }
+  .book.history { --bk: #8b2e2e; --bk-soft: #f6e9e4; }
+  .book.science { --bk: #13795b; --bk-soft: #e3f4ec; }
+  .book.reading { --bk: #7a5a2f; --bk-soft: #f3eadb; background: #efe6d6; }
+  .bk-top { height: 56px; flex-shrink: 0; display: flex; align-items: center; gap: 12px; padding: 0 16px; background: #fff; border-bottom: 1px solid #dfe3e8; }
+  .book.reading .bk-top { background: #f7f0e3; border-color: #e2d6c1; }
+  .bk-menu { display: none; color: #444; }
+  .bk-brand { display: flex; align-items: center; gap: 10px; min-width: 0; flex: 1; }
+  .bk-brand b { display: block; font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .bk-brand small { display: block; font-size: 12px; color: #6a737d; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .bk-logo { width: 32px; height: 32px; border-radius: 6px; background: var(--bk); color: #fff; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 15px; flex-shrink: 0; font-family: Georgia, serif; }
+  .bk-tool { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+  .bk-tool label { font-size: 13px; color: #555; }
+  .bk-tool input { border: 1px solid #ccd2d9; border-radius: 6px; padding: 7px 10px; font: inherit; font-size: 14px; width: 220px; background: #fff; color: #1f2328; outline: none; }
+  .bk-tool input:focus, .bk-check input:focus { border-color: var(--bk); box-shadow: 0 0 0 3px var(--bk-soft); }
+  .bk-tool input.bk-pagebox { width: 72px; text-align: center; }
+  .bk-tool input.bad { border-color: #b42318; box-shadow: 0 0 0 3px #fde4e1; }
+  .bk-tool button, .bk-check button, .bk-pager button { background: var(--bk); color: #fff; border-radius: 6px; padding: 7px 14px; font-size: 14px; font-weight: 600; }
+  .bk-wrap { flex: 1; display: flex; min-height: 0; }
+  .bk-toc { width: 260px; flex-shrink: 0; background: #fff; border-right: 1px solid #dfe3e8; overflow-y: auto; padding: 16px 0; }
+  .book.reading .bk-toc { background: #f7f0e3; border-color: #e2d6c1; }
+  .bk-toc h4 { font-size: 11px; text-transform: uppercase; letter-spacing: .06em; color: #6a737d; padding: 0 18px 8px; }
+  .bk-toc button { display: block; width: 100%; text-align: left; padding: 8px 18px; font-size: 14px; color: #333; border-left: 3px solid transparent; }
+  .bk-toc button:hover { background: var(--bk-soft); }
+  .bk-toc button.on { border-left-color: var(--bk); background: var(--bk-soft); color: var(--bk); font-weight: 600; }
+  .bk-main { flex: 1; overflow-y: auto; padding: 32px 24px 64px; }
+  .bk-page-body { max-width: 720px; margin: 0 auto; background: #fff; border-radius: 10px; padding: 40px 48px; box-shadow: 0 1px 3px rgba(0,0,0,.08); line-height: 1.65; font-size: 16px; }
+  .book.reading .bk-page-body { background: #fbf6ec; font-family: Georgia, "Times New Roman", serif; font-size: 18px; line-height: 1.75; box-shadow: 0 2px 10px rgba(80,60,20,.12); }
+  .bk-page-body .kicker { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; color: var(--bk); margin-bottom: 6px; }
+  .bk-page-body h1 { font-size: 28px; line-height: 1.25; margin-bottom: 18px; font-family: Georgia, serif; }
+  .bk-page-body h2 { font-size: 19px; margin: 28px 0 10px; color: #222; }
+  .bk-page-body p { margin-bottom: 14px; }
+  .bk-page-body ul, .bk-page-body ol { margin: 0 0 14px 22px; }
+  .bk-page-body li { margin-bottom: 6px; }
+  .bk-box { background: var(--bk-soft); border-left: 4px solid var(--bk); border-radius: 6px; padding: 14px 16px; margin: 18px 0; }
+  .bk-box b:first-child { display: block; font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--bk); margin-bottom: 4px; }
+  .bk-eq { font-family: "Cambria Math", Georgia, serif; font-size: 19px; text-align: center; margin: 14px 0; }
+  .bk-check { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 8px 0 18px; }
+  .bk-check input { border: 1px solid #ccd2d9; border-radius: 6px; padding: 7px 10px; font: inherit; font-size: 15px; width: 180px; background: #fff; color: #1f2328; outline: none; }
+  .bk-q { margin-top: 16px; font-weight: 600; }
+  .bk-res { font-size: 14px; font-weight: 600; }
+  .bk-res.ok { color: #13795b; }
+  .bk-res.no { color: #b42318; }
+  .bk-pager { display: flex; justify-content: space-between; align-items: center; margin-top: 28px; padding-top: 16px; border-top: 1px solid #eee; font-size: 13px; color: #888; }
+  .bk-pager button:disabled { opacity: .35; }
+  .bk-results { margin-bottom: 20px; }
+  .bk-results button { display: block; color: var(--bk); text-decoration: underline; margin: 4px 0; font-size: 15px; }
+  .bk-page-body mark { background: #ffe58a; padding: 0 1px; }
+  .bk-note { font-size: 13px; color: #777; margin-top: -6px; }
+  @media (max-width: 760px) {
+    .bk-menu { display: flex; }
+    .bk-toc { position: fixed; top: 56px; bottom: 0; left: 0; z-index: 5; transform: translateX(-100%); transition: transform .2s; box-shadow: 4px 0 16px rgba(0,0,0,.15); }
+    .bk-toc.open { transform: none; }
+    .bk-top { padding: 0 10px; gap: 8px; }
+    .bk-brand small { display: none; }
+    .bk-tool input { width: 110px; }
+    .bk-tool label { display: none; }
+    .bk-tool input.bk-pagebox { width: 56px; }
+    .bk-main { padding: 16px 10px 48px; }
+    .bk-page-body { padding: 24px 18px; }
+  }
+
   /* lg */
   .app-ver { font-size: 11px; font-weight: 600; color: var(--text-dim); opacity: .7; letter-spacing: .03em; flex-shrink: 0; user-select: none; margin-left: 2px; }
   .app-ver.corner { position: absolute; top: 10px; right: 14px; }
@@ -298,6 +362,7 @@
   .ann-current small { display: block; color: var(--text-dim); font-size: 12px; margin-top: 2px; }
   .ann-row { display: flex; gap: 8px; margin: -6px 0 16px; }
   .ann-row .btn { flex-shrink: 0; }
+  .field-select.disguise-pick { width: 100%; margin-bottom: 16px; font-size: 15px; }
   .field-select { flex: 1; min-width: 0; background: var(--bg-0); color: var(--text); border: 0; border-radius: 4px; padding: 10px; font: inherit; font-size: 14px; }
   .badge.srvowner { background: #23a55a; color: #fff; }
   .badge + .badge { margin-left: 4px; }
@@ -438,6 +503,29 @@
       <button class="key" data-k=".">.</button>
       <button class="key op" data-k="=">=</button>
     </div>
+  </div>
+</div>
+
+<!-- bk -->
+<div id="book" class="book hidden">
+  <header class="bk-top">
+    <button type="button" class="bk-menu" id="bkMenu" aria-label="Contents">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </button>
+    <div class="bk-brand"><span class="bk-logo" id="bkLogo"></span><div><b id="bkTitle"></b><small id="bkSub"></small></div></div>
+    <form class="bk-tool hidden" id="bkSearchForm" autocomplete="off">
+      <input id="bkSearch" placeholder="Search this book" aria-label="Search this book" spellcheck="false">
+      <button type="submit">Search</button>
+    </form>
+    <form class="bk-tool hidden" id="bkPageForm" autocomplete="off">
+      <label for="bkPage">Go to page</label>
+      <input id="bkPage" class="bk-pagebox" aria-label="Go to page" spellcheck="false">
+      <button type="submit">Go</button>
+    </form>
+  </header>
+  <div class="bk-wrap">
+    <nav class="bk-toc" id="bkToc"></nav>
+    <main class="bk-main"><article class="bk-page-body" id="bkMain"></article></main>
   </div>
 </div>
 
@@ -618,6 +706,14 @@
       <textarea class="field bio-field" id="bioInput" maxlength="190" rows="3" placeholder="Write a little about yourself"></textarea>
       <label class="lbl">Name color</label>
       <div class="swatches" id="swatches"></div>
+      <label class="lbl" for="disguisePick">Disguise <span class="bio-count">this device only</span></label>
+      <select id="disguisePick" class="field-select disguise-pick">
+        <option value="calc">🧮 Calculator: type the code, press =</option>
+        <option value="math">📐 Math book: code goes in a "Check" answer box</option>
+        <option value="reading">📖 Reading book: code goes in "Go to page"</option>
+        <option value="history">🏛️ History book: code goes in "Search this book"</option>
+        <option value="science">🔬 Science book: code goes in a quiz "Check answer" box</option>
+      </select>
       <details id="pwDetails">
         <summary>Change password</summary>
         <label class="lbl" for="curPass">Current password</label>
@@ -968,7 +1064,7 @@
   const $ = (id) => document.getElementById(id);
   const SECRET = '14789325+33';
   // Shown in the top-right of the app. Bump this with every update (V2.7 -> V2.8 ..., big features -> V3.0).
-  const APP_VERSION = 'V3.7';
+  const APP_VERSION = 'V3.8';
   document.querySelectorAll('.app-ver').forEach((el) => { el.textContent = APP_VERSION; });
 
   const store = {
@@ -1162,6 +1258,294 @@
   }
 
   /* =====================================================
+     DISGUISES: what the locked page looks like (chosen per device in Settings)
+     Every disguise has one box where typing the code (SECRET) opens the chat;
+     anything else typed there behaves like the real thing.
+     ===================================================== */
+  const icon = (svg) => 'data:image/svg+xml,' + encodeURIComponent(svg);
+  const bookIcon = (c) => icon(`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect x='10' y='6' width='44' height='52' rx='6' fill='${c}'/><rect x='18' y='6' width='4' height='52' fill='rgba(0,0,0,.25)'/><rect x='27' y='18' width='20' height='4' rx='2' fill='#fff'/><rect x='27' y='27' width='14' height='4' rx='2' fill='#fff'/></svg>`);
+  const CALC_ICON = document.querySelector('link[rel="icon"]').href;
+
+  const BOOKS = {
+    math: {
+      label: 'Math book', tab: 'Algebra I · Chapter 4', icon: bookIcon('#2563eb'), logo: 'Σ',
+      title: 'Algebra I', sub: 'Chapter 4 · Solving Linear Equations', tool: null,
+      sections: [
+        { name: '4.1 One-Step Equations', html: `
+          <div class="kicker">Chapter 4 · Lesson 1</div><h1>One-Step Equations</h1>
+          <p>An <b>equation</b> is a statement that two expressions are equal. To <b>solve</b> an equation means to find the value of the variable that makes the statement true.</p>
+          <p>The key idea is balance: whatever you do to one side of the equation, you must also do to the other side. We use <b>inverse operations</b> to undo whatever is being done to the variable.</p>
+          <div class="bk-box"><b>Inverse operations</b>Addition and subtraction undo each other. Multiplication and division undo each other.</div>
+          <h2>Example 1</h2><p>Solve <i>x</i> + 9 = 15.</p>
+          <div class="bk-eq">x + 9 − 9 = 15 − 9 &nbsp;&nbsp;→&nbsp;&nbsp; x = 6</div>
+          <p>Check: 6 + 9 = 15 ✓</p>
+          <h2>Example 2</h2><p>Solve 4<i>y</i> = 28.</p>
+          <div class="bk-eq">4y ÷ 4 = 28 ÷ 4 &nbsp;&nbsp;→&nbsp;&nbsp; y = 7</div>
+          <p>Always check your answer by substituting it back into the original equation.</p>` },
+        { name: '4.2 Two-Step Equations', html: `
+          <div class="kicker">Chapter 4 · Lesson 2</div><h1>Two-Step Equations</h1>
+          <p>A two-step equation needs two inverse operations. Undo addition or subtraction <b>first</b>, then undo multiplication or division.</p>
+          <h2>Example</h2><p>Solve 5<i>n</i> − 3 = 17.</p>
+          <div class="bk-eq">5n − 3 + 3 = 17 + 3 &nbsp;→&nbsp; 5n = 20 &nbsp;→&nbsp; n = 4</div>
+          <div class="bk-box"><b>Tip</b>Think of it as unwrapping a present: the last thing that was done to the variable is the first thing you undo.</div>
+          <h2>Equations with parentheses</h2>
+          <p>When an equation has parentheses, you can either distribute first or divide both sides by the number outside the parentheses.</p>
+          <div class="bk-eq">3(k + 2) = 21 &nbsp;→&nbsp; k + 2 = 7 &nbsp;→&nbsp; k = 5</div>` },
+        { name: '4.3 Practice Problems', html: `
+          <div class="kicker">Chapter 4 · Practice</div><h1>Practice Problems</h1>
+          <p>Solve each equation, then type your answer and press <b>Check</b>.</p>
+          <p class="bk-q">1. &nbsp;3x + 7 = 22</p>
+          <form class="bk-check" data-num="5"><input placeholder="Your answer" aria-label="Answer 1"><button>Check</button><span class="bk-res"></span></form>
+          <p class="bk-q">2. &nbsp;2(x − 4) = 10</p>
+          <form class="bk-check" data-num="9" data-hint="Divide both sides by 2 first."><input placeholder="Your answer" aria-label="Answer 2"><button>Check</button><span class="bk-res"></span></form>
+          <p class="bk-q">3. &nbsp;x ÷ 3 + 2 = 6</p>
+          <form class="bk-check" data-num="12" data-hint="Subtract 2, then multiply by 3."><input placeholder="Your answer" aria-label="Answer 3"><button>Check</button><span class="bk-res"></span></form>
+          <p class="bk-q">4. &nbsp;7 − y = 1</p>
+          <form class="bk-check" data-num="6"><input placeholder="Your answer" aria-label="Answer 4"><button>Check</button><span class="bk-res"></span></form>` },
+      ],
+      start: 2,
+    },
+    reading: {
+      label: 'Reading book', tab: 'The Lantern on Gull Point · Reader', icon: bookIcon('#7a5a2f'), logo: 'A',
+      title: 'The Lantern on Gull Point', sub: 'A short novel', tool: 'page',
+      sections: [
+        { name: 'Chapter 1 · The Keeper', html: `
+          <div class="kicker">Chapter One</div><h1>The Keeper</h1>
+          <p>Every evening at a quarter past six, Mara Ellison climbed the hundred and twelve steps of the lighthouse on Gull Point and lit the lantern her grandfather had tended for forty years.</p>
+          <p>The steps were narrow and cold, and the iron rail sang under her hand when the wind came off the water. She counted them out loud, the way he had taught her, because counting kept your feet honest in the dark.</p>
+          <p>"A light is a promise," he used to say, polishing the great glass lens with a rag that smelled of oil and salt. "Somebody out there is trusting you to keep it."</p>
+          <p>Now he was gone, and the town council had sent a letter. The lighthouse would be automated in the spring. A machine would keep the promise instead.</p>
+          <p>Mara read the letter twice, folded it into a small hard square, and put it in her coat pocket where she would not have to look at it.</p>` },
+        { name: 'Chapter 2 · The Storm', html: `
+          <div class="kicker">Chapter Two</div><h1>The Storm</h1>
+          <p>The storm arrived three days early, as if it had been waiting for her to be alone.</p>
+          <p>By noon the sea had turned the color of slate, and by evening the waves were climbing the rocks below the tower, throwing white spray against the windows of the keeper's cottage. Mara watched the barometer fall and knew what her grandfather would have done.</p>
+          <p>She lit the lantern an hour early.</p>
+          <p>It was nearly midnight when she saw it: a smaller light, low on the water, blinking in and out between the swells. A fishing boat, much too close to the reef.</p>
+          <p>The radio crackled with nothing but static. Whoever was out there could not hear her, and she could not hear them. All she had was the lantern.</p>` },
+        { name: 'Chapter 3 · The Signal', html: `
+          <div class="kicker">Chapter Three</div><h1>The Signal</h1>
+          <p>Her grandfather had kept a hand lamp on a hook beside the door, its shutter stiff with rust. Mara took it down and ran back up the hundred and twelve steps, counting out loud even though the wind tore the numbers from her mouth.</p>
+          <p>At the top she opened the gallery door and the storm hit her like a wall. She braced her shoulder against the rail and began to signal: long, short, long. <i>Turn away. Turn away.</i></p>
+          <p>For a long time the little light kept coming. Then, slowly, it swung to the north, away from the reef and toward the calm water behind the point.</p>
+          <p>Mara sat down on the wet iron floor and laughed until she cried, and above her the great lantern turned and turned, keeping its promise.</p>` },
+        { name: 'Chapter 4 · Spring', html: `
+          <div class="kicker">Chapter Four</div><h1>Spring</h1>
+          <p>The fisherman's name was Tobias Reed, and he came to the cottage a week later with a basket of mackerel and his hat in his hands.</p>
+          <p>"I saw your light," he said. "And then I saw the other one. The little one. Nobody's signaled like that out here in thirty years."</p>
+          <p>When the town council met in the spring, Tobias was there, and so were the other fishermen, and so were their families. They filled every seat in the hall and stood along the walls.</p>
+          <p>The machine was installed anyway; the council said it could not be helped. But they made Mara the keeper of the lighthouse museum, and every evening at a quarter past six she still climbs the hundred and twelve steps, counting out loud, just to be sure.</p>
+          <p style="text-align:center;margin-top:28px">— The End —</p>` },
+      ],
+      start: 0,
+    },
+    history: {
+      label: 'History book', tab: 'World History · Unit 2', icon: bookIcon('#8b2e2e'), logo: 'H',
+      title: 'World History', sub: 'Unit 2 · Early River Civilizations', tool: 'search',
+      sections: [
+        { name: '2.1 Why Rivers Mattered', html: `
+          <div class="kicker">Unit 2 · Lesson 1</div><h1>Why Rivers Mattered</h1>
+          <p>The first large civilizations grew up along great rivers. Rivers provided fresh water for drinking and farming, fish for food, and an easy way to move people and goods.</p>
+          <p>Seasonal floods spread rich soil, called <b>silt</b>, across the land. Farmers who learned to plan around the floods could grow far more food than they needed. These <b>surpluses</b> allowed some people to work as builders, traders, priests, and scribes instead of farmers.</p>
+          <div class="bk-box"><b>Key terms</b>silt · surplus · irrigation · city-state · specialization</div>
+          <p>To control the water, communities dug canals and built dikes. Managing these <b>irrigation</b> systems required cooperation and leadership, which helped lead to the first governments.</p>` },
+        { name: '2.2 Mesopotamia', html: `
+          <div class="kicker">Unit 2 · Lesson 2</div><h1>Mesopotamia</h1>
+          <p>Mesopotamia means "the land between the rivers." It lay between the Tigris and Euphrates rivers, in what is today mostly Iraq.</p>
+          <p>The Sumerians built some of the world's first cities there, such as Ur and Uruk. Each city and the farmland around it formed an independent <b>city-state</b> with its own ruler and its own patron god, honored in a large stepped temple called a <b>ziggurat</b>.</p>
+          <p>Sumerians developed one of the earliest systems of writing, called <b>cuneiform</b>, by pressing wedge-shaped marks into wet clay tablets. Scribes used it to keep records of crops, trade, and laws.</p>
+          <div class="bk-box"><b>Did you know?</b>Later, the Babylonian king Hammurabi had a set of 282 laws carved on a stone pillar so that everyone could see the rules.</div>` },
+        { name: '2.3 Ancient Egypt', html: `
+          <div class="kicker">Unit 2 · Lesson 3</div><h1>Ancient Egypt</h1>
+          <p>Egyptian civilization depended on the Nile, the longest river in Africa. Each year the Nile flooded and left behind dark, fertile soil. Egyptians called their land <i>Kemet</i>, "the black land," after this soil.</p>
+          <p>Around 3100 BCE, Upper and Lower Egypt were united under one ruler. Egyptian kings, later called <b>pharaohs</b>, were believed to be gods on earth.</p>
+          <p>Egyptians wrote with <b>hieroglyphics</b>, a system of picture symbols, and made a paper-like material from the papyrus plant. Their pyramids, built as tombs for pharaohs, required careful planning and thousands of workers.</p>` },
+        { name: '2.4 The Indus Valley', html: `
+          <div class="kicker">Unit 2 · Lesson 4</div><h1>The Indus Valley</h1>
+          <p>Along the Indus River, in present-day Pakistan and northwest India, people built large, carefully planned cities such as Harappa and Mohenjo-daro.</p>
+          <p>These cities had streets laid out in a grid, brick houses of standard sizes, and advanced drainage systems. Many homes had their own wells and bathing areas.</p>
+          <p>Indus Valley people used a writing system that historians still have not been able to read. Much of what we know comes from archaeology: seals, pottery, tools, and the ruins of the cities themselves.</p>` },
+      ],
+      start: 0,
+    },
+    science: {
+      label: 'Science book', tab: 'Biology · Chapter 3', icon: bookIcon('#13795b'), logo: '⚛',
+      title: 'Biology', sub: 'Chapter 3 · The Cell', tool: null,
+      sections: [
+        { name: '3.1 Cell Theory', html: `
+          <div class="kicker">Chapter 3 · Lesson 1</div><h1>Cell Theory</h1>
+          <p>All living things are made of <b>cells</b>, the smallest units that can carry out the processes of life. Some organisms, like bacteria, are a single cell. Others, like you, are made of trillions.</p>
+          <div class="bk-box"><b>The cell theory</b>1. All living things are made of one or more cells.<br>2. The cell is the basic unit of structure and function in living things.<br>3. All cells come from existing cells.</div>
+          <p>Scientists group cells into two main types. <b>Prokaryotic</b> cells, such as bacteria, have no nucleus. <b>Eukaryotic</b> cells, such as plant and animal cells, keep their DNA inside a nucleus.</p>` },
+        { name: '3.2 Parts of the Cell', html: `
+          <div class="kicker">Chapter 3 · Lesson 2</div><h1>Parts of the Cell</h1>
+          <p>Eukaryotic cells contain specialized structures called <b>organelles</b>, each with its own job.</p>
+          <ul>
+            <li><b>Cell membrane</b> — a thin, flexible boundary that controls what enters and leaves the cell.</li>
+            <li><b>Nucleus</b> — holds the cell's DNA and directs its activities.</li>
+            <li><b>Mitochondria</b> — break down sugar to release energy the cell can use.</li>
+            <li><b>Ribosomes</b> — build proteins.</li>
+            <li><b>Chloroplasts</b> (plants only) — capture sunlight to make food through photosynthesis.</li>
+            <li><b>Cell wall</b> (plants only) — a rigid outer layer that gives support.</li>
+          </ul>
+          <div class="bk-box"><b>Compare</b>Plant cells have a cell wall, chloroplasts, and usually one large vacuole. Animal cells have none of these.</div>` },
+        { name: '3.3 Check Your Understanding', html: `
+          <div class="kicker">Chapter 3 · Quiz</div><h1>Check Your Understanding</h1>
+          <p>Fill in each blank, then press <b>Check answer</b>.</p>
+          <p class="bk-q">1. The ________ controls what enters and leaves the cell.</p>
+          <form class="bk-check" data-words="cell membrane|membrane|plasma membrane"><input placeholder="Your answer" aria-label="Answer 1"><button>Check answer</button><span class="bk-res"></span></form>
+          <p class="bk-q">2. The ________ holds the cell's DNA.</p>
+          <form class="bk-check" data-words="nucleus|the nucleus"><input placeholder="Your answer" aria-label="Answer 2"><button>Check answer</button><span class="bk-res"></span></form>
+          <p class="bk-q">3. Plants make their food in organelles called ________.</p>
+          <form class="bk-check" data-words="chloroplasts|chloroplast"><input placeholder="Your answer" aria-label="Answer 3"><button>Check answer</button><span class="bk-res"></span></form>
+          <p class="bk-q">4. Cells without a nucleus are called ________ cells.</p>
+          <form class="bk-check" data-words="prokaryotic|prokaryote|prokaryotes"><input placeholder="Your answer" aria-label="Answer 4"><button>Check answer</button><span class="bk-res"></span></form>` },
+      ],
+      start: 2,
+    },
+  };
+  const DISGUISES = { calc: { label: 'Calculator', tab: 'Calculator', icon: CALC_ICON }, ...BOOKS };
+  let disguise = DISGUISES[store.get('calc.disguise')] ? store.get('calc.disguise') : 'calc';
+  let bookSection = 0;
+
+  const isCode = (v) => String(v).replace(/\s+/g, '') === SECRET;
+  function codeEntered(inputEl) {
+    inputEl.value = '';
+    inputEl.blur();
+    unlock();
+  }
+
+  // Tab title + icon always match the disguise (also while the chat is open).
+  function applyTabLook() {
+    const d = DISGUISES[disguise];
+    document.title = d.tab;
+    document.querySelector('link[rel="icon"]').href = d.icon;
+  }
+
+  function renderBook() {
+    const b = BOOKS[disguise];
+    if (!b) return;
+    const el = $('book');
+    el.className = 'book ' + disguise + (el.classList.contains('hidden') ? ' hidden' : '');
+    $('bkLogo').textContent = b.logo;
+    $('bkTitle').textContent = b.title;
+    $('bkSub').textContent = b.sub;
+    $('bkSearchForm').classList.toggle('hidden', b.tool !== 'search');
+    $('bkPageForm').classList.toggle('hidden', b.tool !== 'page');
+    const toc = $('bkToc');
+    toc.innerHTML = `<h4>${disguise === 'reading' ? 'Chapters' : 'Contents'}</h4>`;
+    b.sections.forEach((s, i) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = i === bookSection ? 'on' : '';
+      btn.textContent = s.name;
+      btn.onclick = () => { showSection(i); toc.classList.remove('open'); };
+      toc.appendChild(btn);
+    });
+    let html = b.sections[bookSection].html;
+    if (disguise === 'reading') {
+      const n = b.sections.length;
+      html += `<div class="bk-pager"><button type="button" data-go="${bookSection - 1}" ${bookSection === 0 ? 'disabled' : ''}>‹ Previous</button><span>Page ${bookSection + 1} of ${n}</span><button type="button" data-go="${bookSection + 1}" ${bookSection === n - 1 ? 'disabled' : ''}>Next ›</button></div>`;
+    }
+    $('bkMain').innerHTML = html;
+  }
+  function showSection(i, keepScroll) {
+    bookSection = i;
+    renderBook();
+    if (!keepScroll) document.querySelector('.bk-main').scrollTop = 0;
+  }
+
+  // Shows the chosen disguise (on load, and whenever the chat is locked).
+  function showDisguise() {
+    applyTabLook();
+    const isCalc = disguise === 'calc';
+    $('calc').classList.toggle('hidden', !isCalc);
+    $('book').classList.toggle('hidden', isCalc);
+    if (!isCalc) { bookSection = BOOKS[disguise].start; renderBook(); }
+  }
+  function hideDisguise() {
+    $('calc').classList.add('hidden');
+    $('book').classList.add('hidden');
+    $('bkToc').classList.remove('open');
+  }
+  function setDisguise(name) {
+    if (!DISGUISES[name]) return;
+    disguise = name;
+    store.set('calc.disguise', name);
+    applyTabLook();
+    const back = name === 'calc' ? 'Back to calculator' : 'Back to book';
+    document.querySelectorAll('.auth-lock.gate-lock, #authLock').forEach((b) => { b.textContent = back; });
+  }
+
+  // Answer boxes in the math and science books (the code works in any of them).
+  $('bkMain').addEventListener('submit', (e) => {
+    const f = e.target.closest('.bk-check');
+    if (!f) return;
+    e.preventDefault();
+    const input = f.querySelector('input');
+    const res = f.querySelector('.bk-res');
+    const v = input.value.trim();
+    if (isCode(v)) { res.textContent = ''; return codeEntered(input); }
+    if (!v) { res.textContent = 'Type an answer first.'; res.className = 'bk-res no'; return; }
+    let ok;
+    if (f.dataset.num) {
+      const n = parseFloat(v.replace(/^[a-z]\s*=\s*/i, ''));
+      ok = n === parseFloat(f.dataset.num);
+    } else {
+      const norm = v.toLowerCase().replace(/[^a-z ]/g, '').replace(/\s+/g, ' ').trim();
+      ok = f.dataset.words.split('|').includes(norm);
+    }
+    res.textContent = ok ? '✓ Correct!' : '✗ Not quite. ' + (f.dataset.hint || 'Try again.');
+    res.className = 'bk-res ' + (ok ? 'ok' : 'no');
+  });
+  // "Previous / Next" in the reading book
+  $('bkMain').addEventListener('click', (e) => {
+    const b = e.target.closest('[data-go]');
+    if (b && !b.disabled) showSection(+b.dataset.go);
+  });
+  // "Go to page" in the reading book
+  $('bkPageForm').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const input = $('bkPage');
+    const v = input.value.trim();
+    if (isCode(v)) return codeEntered(input);
+    const n = parseInt(v, 10);
+    const total = BOOKS.reading.sections.length;
+    input.value = '';
+    if (n >= 1 && n <= total) showSection(n - 1);
+    else { input.placeholder = `1–${total}`; input.classList.add('bad'); setTimeout(() => { input.placeholder = ''; input.classList.remove('bad'); }, 1500); }
+  });
+  // "Search this book" in the history book
+  $('bkSearchForm').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const input = $('bkSearch');
+    const q = input.value.trim();
+    if (isCode(q)) return codeEntered(input);
+    if (!q) return;
+    const plain = (html) => html.replace(/<[^>]+>/g, ' ').replace(/&nbsp;/g, ' ');
+    const hits = BOOKS.history.sections
+      .map((s, i) => ({ i, name: s.name, count: (plain(s.html).toLowerCase().match(new RegExp(q.toLowerCase().replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'g')) || []).length }))
+      .filter((h) => h.count);
+    const box = document.createElement('div');
+    box.className = 'bk-results bk-box';
+    box.innerHTML = `<b>Search results</b>`;
+    const msg = document.createElement('div');
+    msg.textContent = hits.length ? `"${q}" appears in ${hits.length} lesson${hits.length === 1 ? '' : 's'}:` : `No results for "${q}" in this book.`;
+    box.appendChild(msg);
+    hits.forEach((h) => {
+      const link = document.createElement('button');
+      link.type = 'button';
+      link.textContent = `${h.name} (${h.count})`;
+      link.onclick = () => showSection(h.i);
+      box.appendChild(link);
+    });
+    $('bkMain').querySelector('.bk-results')?.remove();
+    $('bkMain').prepend(box);
+    document.querySelector('.bk-main').scrollTop = 0;
+  });
+  $('bkMenu').onclick = () => $('bkToc').classList.toggle('open');
+
+  /* =====================================================
      LOCK / UNLOCK
      ===================================================== */
   let unlocked = false;
@@ -1170,7 +1554,7 @@
   async function unlock() {
     unlocked = true;
     expr = ''; justEvaluated = false; renderCalc();
-    $('calc').classList.add('hidden');
+    hideDisguise();
     if (!token) return showAuth('login');
     try {
       me = (await api('/api/me')).user;
@@ -1284,14 +1668,15 @@
     closeNav();
     $('app').classList.add('hidden');
     $('auth').classList.add('hidden');
-    $('calc').classList.remove('hidden');
     expr = ''; renderCalc();
+    showDisguise();
   }
   $('lockBtn').addEventListener('click', lock);
   $('authLock').addEventListener('click', lock);
 
   document.addEventListener('keydown', (e) => {
     if (!unlocked) {
+      if (disguise !== 'calc') return; // book disguises: let people type in the book's boxes normally
       if (e.ctrlKey || e.metaKey || e.altKey) return;
       const map = { Enter: '=', '=': '=', Escape: 'C', Backspace: 'back', Delete: 'C', x: '*', X: '*' };
       const k = map[e.key] || e.key;
@@ -1432,6 +1817,7 @@
     $('pfpUser').textContent = '@' + me.username;
     $('curPass').value = ''; $('newPass').value = '';
     $('pwDetails').open = false;
+    $('disguisePick').value = disguise;
     $('unNew').value = ''; $('unPass').value = ''; $('unErr').textContent = '';
     $('unDetails').open = false;
     $('profileErr').textContent = '';
@@ -1440,6 +1826,12 @@
     $('profileModal').classList.remove('hidden');
     closeNav();
   }
+  // Disguise picker: saved on this device right away (no need to press Save).
+  $('disguisePick').addEventListener('change', () => {
+    setDisguise($('disguisePick').value);
+    showBanner(`Disguise set to ${DISGUISES[disguise].label}. You'll see it next time you lock (Esc).`, 5000);
+  });
+
   $('unSave').onclick = async () => {
     $('unErr').textContent = '';
     const username = $('unNew').value.trim().replace(/^@/, '').toLowerCase();
@@ -3215,8 +3607,9 @@
   };
 
   renderCalc();
-  if (token && session.get('calc.open')) unlock(); // reloaded while the chat was open
-  else plainUrl();
+  setDisguise(disguise);
+  if (token && session.get('calc.open')) { applyTabLook(); unlock(); } // reloaded while the chat was open
+  else { plainUrl(); showDisguise(); }
 })();
 </script>
 </body>
